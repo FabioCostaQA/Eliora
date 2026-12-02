@@ -126,7 +126,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .band-in{position:relative;max-width:560px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .band-in::before{content:"";position:absolute;inset:-22% -18% -22% -30%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75*var(--k,1));background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.74) 0%,rgba(5,6,14,.52) 46%,rgba(5,6,14,0) 76%)}
 .band[data-peak="hook"] .band-in::before{background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.78) 0%,rgba(5,6,14,.56) 46%,rgba(5,6,14,0) 76%)}
-.band[data-peak="deep"] .band-in::before{inset:-26% -22% -26% -34%;background:radial-gradient(ellipse 72% 64% at 42% 50%,rgba(5,6,14,.86) 0%,rgba(5,6,14,.66) 50%,rgba(5,6,14,0) 78%)}
+.band[data-peak="deep"] .band-in::before{inset:-30% -26% -30% -40%;background:radial-gradient(ellipse 74% 66% at 42% 50%,rgba(5,6,14,.92) 0%,rgba(5,6,14,.74) 52%,rgba(5,6,14,0) 80%)}
 .band[data-peak="deep"]{top:42%}
 .band .btn{pointer-events:none}
 .band.live .btn{pointer-events:auto}
@@ -634,7 +634,7 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
 const VIDEO_URL = 'assets/hero-scrub.mp4';
-const VIDEO_BYTES = 8759115;
+const VIDEO_BYTES = 6978754;
 const POSTER_URL = 'assets/hero-poster.jpg';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
