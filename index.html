@@ -114,23 +114,25 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 
 /* ================= hero (rolagem conduz a cena) ================= */
 .hero{position:relative;height:620vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--canvas)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--canvas) center/cover no-repeat}
 .scene,.hero video{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;opacity:0;transition:opacity .9s var(--e-soft);will-change:transform;transform:translateZ(0)}
 .stage.video-ready video{opacity:1}
 .stage.video-ready .scene{opacity:0;transition:opacity .9s var(--e-soft)}
-.scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 55% 45%,rgba(8,10,22,0) 35%,rgba(8,10,22,.62) 100%),linear-gradient(180deg,rgba(8,10,22,.5),rgba(8,10,22,0) 18%)}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,7,16,.62) 0%,rgba(6,7,16,.4) 30%,rgba(6,7,16,0) 52%),radial-gradient(ellipse 120% 90% at 55% 45%,rgba(8,10,22,0) 35%,rgba(8,10,22,.62) 100%),linear-gradient(180deg,rgba(8,10,22,.5),rgba(8,10,22,0) 18%)}
 .bands{position:absolute;inset:0;pointer-events:none}
 .band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;text-shadow:var(--tshadow)}
 .band .wrap{position:relative}
-.band-in{position:relative;max-width:600px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
-.band-in::before{content:"";position:absolute;inset:-22% -18% -22% -30%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75*var(--k,1));background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.66) 0%,rgba(5,6,14,.44) 46%,rgba(5,6,14,0) 76%)}
-.band[data-peak="hook"] .band-in::before{background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.72) 0%,rgba(5,6,14,.48) 46%,rgba(5,6,14,0) 76%)}
+.band-in{position:relative;max-width:560px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.band-in::before{content:"";position:absolute;inset:-22% -18% -22% -30%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75*var(--k,1));background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.74) 0%,rgba(5,6,14,.52) 46%,rgba(5,6,14,0) 76%)}
+.band[data-peak="hook"] .band-in::before{background:radial-gradient(ellipse 72% 62% at 42% 50%,rgba(5,6,14,.78) 0%,rgba(5,6,14,.56) 46%,rgba(5,6,14,0) 76%)}
+.band[data-peak="deep"] .band-in::before{inset:-26% -22% -26% -34%;background:radial-gradient(ellipse 72% 64% at 42% 50%,rgba(5,6,14,.86) 0%,rgba(5,6,14,.66) 50%,rgba(5,6,14,0) 78%)}
+.band[data-peak="deep"]{top:42%}
 .band .btn{pointer-events:none}
 .band.live .btn{pointer-events:auto}
-.band-h{font-size:clamp(38px,5.4vw,74px);line-height:1.04;letter-spacing:-.03em;max-width:15ch}
+.band-h{font-size:clamp(38px,4.9vw,68px);line-height:1.04;letter-spacing:-.03em;max-width:14ch}
 .band-h.lg{max-width:17ch;font-size:clamp(36px,4.9vw,66px)}
-.band-p{font-size:clamp(17px,1.35vw,19px);line-height:1.6;color:#E2E3EB;max-width:44ch}
+.band-p{font-size:clamp(17px,1.35vw,19px);line-height:1.6;color:#E2E3EB;max-width:36ch}
 .band-tag{display:inline-flex;align-items:center;gap:10px;padding:7px 12px;border-radius:999px;background:rgba(8,8,15,.55);border:1px solid rgba(96,96,126,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:0 1px 3px rgba(5,5,10,.85)}
 .band-tag b{font-weight:400;color:var(--accent)}
 .band-row{display:flex;flex-wrap:wrap;gap:12px}
@@ -160,7 +162,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .cue-line{width:1px;height:40px;background:var(--line-strong);position:relative;overflow:hidden}
 .cue-line::after{content:"";position:absolute;left:0;right:0;height:40%;background:var(--accent);animation:flow 2.2s linear infinite}
 @keyframes flow{from{transform:translateY(-100%)}to{transform:translateY(260%)}}
-.hud{position:absolute;right:max(24px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:flex-end}
+.hud{position:absolute;right:max(24px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;align-items:flex-end;padding:14px 14px 14px 16px;border-radius:12px;background:rgba(8,8,15,.55);border:1px solid rgba(96,96,126,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:0 1px 3px rgba(5,5,10,.85)}
 .hud-i{display:flex;align-items:center;gap:10px;color:var(--text-dim);transition:color .4s var(--e-soft)}
 .hud-i i{width:18px;height:1.5px;background:var(--line-strong);transition:width .5s var(--e-out),background .4s}
 .hud-i.on{color:var(--glow)}
@@ -171,11 +173,17 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce){
   .hero{height:auto}
   .stage{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end}
-  .hero video,.bands,.cue,.hud{display:none}
+  .hero video,.bands,.cue,.hud,.scene{display:none}
+  .stage{background-image:url('assets/hero-ending.jpg')!important;background-position:50% 80%}
   .static-copy{display:block;position:relative;width:100%;padding:120px 0 56px}
   .static-copy .band-in::before{opacity:1}
   .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(8,10,22,.9) 0%,rgba(8,10,22,.72) 30%,rgba(8,10,22,0) 62%)}
   .static-copy{z-index:1}
+}
+@media (orientation: portrait) and (max-width: 1024px), (max-width: 720px) and (orientation: portrait){
+  .stage{align-items:flex-start;background-position:50% 100%}
+  .static-copy{padding:104px 0 0}
+  .stage::after{background:linear-gradient(180deg,rgba(8,10,22,.82) 0%,rgba(8,10,22,.62) 42%,rgba(8,10,22,0) 66%)}
 }
 
 /* ================= fio de luz (assinatura) ================= */
@@ -311,7 +319,7 @@ main{position:relative}
 
 /* contato: o quadro final da cena volta como imagem */
 .cta{position:relative;overflow:hidden;border-radius:30px;border:1px solid var(--line);padding:clamp(36px,7vw,88px);min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;background:var(--panel)}
-.cta-bg{position:absolute;inset:0;background-size:cover;background-position:60% 70%;opacity:.9}
+.cta-bg{position:absolute;inset:0;background:url('assets/hero-ending.jpg') 50% 85%/cover no-repeat;opacity:.9}
 .cta-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,22,.9) 0%,rgba(8,10,22,.55) 55%,rgba(8,10,22,.2) 100%)}
 .cta>*:not(.cta-bg){position:relative}
 .cta h2{font-size:clamp(34px,4.8vw,62px);line-height:1.05;max-width:16ch}
@@ -408,14 +416,14 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 <p class="band-p sub" data-i="beats.1.text">Ideias viram agentes, fluxos e telas que você pode testar logo.</p>
 </div></div>
 </div>
-<div class="band fx-grid" data-band="3" data-r="0.655,0.825" data-spread="0.5">
+<div class="band fx-grid" data-peak="deep" data-band="3" data-r="0.655,0.825" data-spread="0.5">
 <div class="wrap"><div class="band-in">
 <span class="band-tag mono"><b>03</b><span data-i="beats.2.tag">Implantação</span></span>
 <h2 class="band-h" data-split="beats.2.title" data-chars="1">A estrutura sustenta.</h2>
 <p class="band-p sub" data-i="beats.2.text">Sistemas integrados, seguros e prontos para o uso de todos os dias.</p>
 </div></div>
 </div>
-<div class="band fx-settle" data-band="4" data-r="0.865,1" data-ramp="0.06">
+<div class="band fx-settle" data-peak="deep" data-band="4" data-r="0.865,1" data-ramp="0.06">
 <div class="wrap"><div class="band-in">
 <span class="band-tag mono"><b>04</b><span data-i="beats.3.tag">Evolução</span></span>
 <h2 class="band-h" data-split="beats.3.title">E o negócio evolui.</h2>
@@ -624,10 +632,10 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 
 <script>
 'use strict';
-/* ====== vídeo do hero: deixe vazio enquanto o vídeo do Higgsfield não existir; a cena desenhada em canvas assume ====== */
-const VIDEO_URL = '';
-const VIDEO_BYTES = 0;
-const POSTER_URL = '';
+/* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
+const VIDEO_URL = 'assets/hero-scrub.mp4';
+const VIDEO_BYTES = 2315936;
+const POSTER_URL = 'assets/hero-poster.jpg';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
 const COPY = {
@@ -1038,17 +1046,7 @@ function disableScrub() {
 function applyHeroMode() { if (MQLS.some((m) => m.matches)) disableScrub(); else enableScrub(); }
 MQLS.forEach((m) => m.addEventListener('change', applyHeroMode));
 let rzT = null;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { measure(); if (scrubOn) render(shown); else { S.tall = S.h > S.w * 1.1; drawScene(1); S.tall = false; } paintCta(); }, 120); });
-
-/* ================= quadro final da cena reaproveitado no contato ================= */
-function paintCta() {
-  const el = $('#cta-bg'); if (!el) return;
-  const off = document.createElement('canvas'); off.width = 1200; off.height = 675;
-  const keepCtx = ctx, keepS = Object.assign({}, S);
-  ctx = off.getContext('2d'); Object.assign(S, { w: 1200, h: 675, dpr: 1, wide: true });
-  try { drawScene(1); el.style.backgroundImage = 'url(' + off.toDataURL('image/jpeg', 0.82) + ')'; } catch (e) {}
-  ctx = keepCtx; Object.assign(S, keepS);
-}
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { measure(); if (scrubOn) render(shown); else { S.tall = S.h > S.w * 1.1; drawScene(1); S.tall = false; } }, 120); });
 
 /* ================= fio de luz pela página (assinatura) ================= */
 const main = $('#main'), thread = $('#thread');
@@ -1155,7 +1153,6 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
   addEventListener('scroll', () => { onThread(); procStep(); onNav(); }, { passive: true });
   addEventListener('resize', () => { placeNodes(); lastTp = -1; onThread(); lastPl = -1; procStep(); });
   if (RM.matches) pinToFinalStates();
-  paintCta();
 })();
 </script>
 </body>
