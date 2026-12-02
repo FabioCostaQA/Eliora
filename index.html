@@ -113,12 +113,12 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 }
 
 /* ================= hero (rolagem conduz a cena) ================= */
-.hero{position:relative;height:560vh}
+.hero{position:relative;height:420vh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--canvas) center/cover no-repeat}
 .scene,.hero video{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;opacity:0;transition:opacity .9s var(--e-soft);will-change:transform;transform:translateZ(0)}
 .stage.video-ready video{opacity:1}
-.stage.video-ready .scene{opacity:0;transition:opacity .9s var(--e-soft)}
+.stage:not(.video-failed) .scene{opacity:0}
 .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,7,16,.62) 0%,rgba(6,7,16,.4) 30%,rgba(6,7,16,0) 52%),radial-gradient(ellipse 120% 90% at 55% 45%,rgba(8,10,22,0) 35%,rgba(8,10,22,.62) 100%),linear-gradient(180deg,rgba(8,10,22,.5),rgba(8,10,22,0) 18%)}
 .bands{position:absolute;inset:0;pointer-events:none}
 .band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;text-shadow:var(--tshadow)}
@@ -195,7 +195,7 @@ main{position:relative}
 .node{position:absolute;left:max(10px,calc(50% - 640px));width:2px;height:2px}
 .node::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--canvas);transition:border-color .5s,background .5s,transform .6s var(--e-out)}
 .node.lit::before{border-color:var(--accent);background:var(--glow);transform:scale(1.25)}
-@media (max-width:1300px){.thread,.node{display:none}}
+.thread,.node{display:none}
 
 /* ================= seções ================= */
 .sec{position:relative;padding:120px 0}
@@ -634,7 +634,7 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
 const VIDEO_URL = 'assets/hero-scrub.mp4';
-const VIDEO_BYTES = 9252300;
+const VIDEO_BYTES = 7539521;
 const POSTER_URL = 'assets/hero-poster.jpg';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
@@ -982,11 +982,11 @@ let seekBusy = false, pendingTime = null;
 function requestSeek(t) { if (!video.duration) return; if (seekBusy) { pendingTime = t; return; } seekBusy = true; video.currentTime = t; }
 video.addEventListener('seeked', () => { seekBusy = false; if (pendingTime !== null) { const t = pendingTime; pendingTime = null; requestSeek(t); } });
 video.addEventListener('error', () => { seekBusy = false; pendingTime = null; failVideo(); });
-function render(p) { if (videoMode) requestSeek(p * video.duration); else drawScene(p); updateCaptions(p); }
+function render(p) { if (videoMode) requestSeek(p * video.duration); else if (!VIDEO_URL || stage.classList.contains('video-failed')) drawScene(p); updateCaptions(p); }
 function tick(now) {
   const dt = Math.min(100, now - (lastTick || now)); lastTick = now;
   if (loadK < 1) { loadK = clamp((now - loadStart) / 1100, 0, 1); loadK = loadK * loadK * (3 - 2 * loadK); }
-  shown += (target - shown) * (1 - Math.pow(1 - 0.2, dt / 16.667));
+  shown += (target - shown) * (1 - Math.pow(1 - 0.32, dt / 16.667));
   if (Math.abs(target - shown) < 0.0004 && loadK >= 1) { shown = target; rafId = null; lastTick = 0; }
   else rafId = requestAnimationFrame(tick);
   render(shown);
@@ -1023,7 +1023,7 @@ async function loadHeroBlob() {
     requestSeek(heroProgress() * video.duration);
   }, { once: true });
 }
-function failVideo() { videoMode = false; stage.classList.remove('video-ready'); if (scrubOn) render(shown); }
+function failVideo() { videoMode = false; stage.classList.remove('video-ready'); stage.classList.add('video-failed'); if (scrubOn) render(shown); }
 
 /* hero estático: as cinco condições, iguais no CSS e aqui */
 const GATES = ['(max-width: 720px)', '(orientation: portrait) and (max-width: 1024px)', '(orientation: portrait) and (pointer: coarse)', '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)', '(prefers-reduced-motion: reduce)'];
