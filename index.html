@@ -113,7 +113,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 }
 
 /* ================= hero (rolagem conduz a cena) ================= */
-.hero{position:relative;height:620vh}
+.hero{position:relative;height:560vh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--canvas) center/cover no-repeat}
 .scene,.hero video{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;opacity:0;transition:opacity .9s var(--e-soft);will-change:transform;transform:translateZ(0)}
@@ -634,7 +634,7 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
 const VIDEO_URL = 'assets/hero-scrub.mp4';
-const VIDEO_BYTES = 2315936;
+const VIDEO_BYTES = 8949841;
 const POSTER_URL = 'assets/hero-poster.jpg';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
@@ -986,7 +986,7 @@ function render(p) { if (videoMode) requestSeek(p * video.duration); else drawSc
 function tick(now) {
   const dt = Math.min(100, now - (lastTick || now)); lastTick = now;
   if (loadK < 1) { loadK = clamp((now - loadStart) / 1100, 0, 1); loadK = loadK * loadK * (3 - 2 * loadK); }
-  shown += (target - shown) * (1 - Math.pow(1 - 0.14, dt / 16.667));
+  shown += (target - shown) * (1 - Math.pow(1 - 0.2, dt / 16.667));
   if (Math.abs(target - shown) < 0.0004 && loadK >= 1) { shown = target; rafId = null; lastTick = 0; }
   else rafId = requestAnimationFrame(tick);
   render(shown);
