@@ -340,16 +340,45 @@ main{position:relative}
 @keyframes ansIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (max-width:900px){.faq{grid-template-columns:1fr;gap:32px}.faq-side{position:static}}
 
-/* contato: o quadro final da cena volta como imagem */
+/* contato: grade e brilho discretos no canto */
 .cta{position:relative;overflow:hidden;border-radius:calc(30px*var(--rk));border:1px solid var(--line);padding:clamp(36px,7vw,88px);min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;background:var(--panel)}
-.cta-bg{position:absolute;inset:0;background:var(--canvas) 50% 50%/cover no-repeat}
-.cta-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--canvas-rgb),.9) 0%,rgba(var(--canvas-rgb),.55) 55%,rgba(var(--canvas-rgb),.2) 100%)}
+.cta-bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(60% 75% at 92% 0%,rgba(var(--accent-rgb),.16),transparent 70%),
+    radial-gradient(45% 60% at 0% 100%,rgba(var(--accent-rgb),.06),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%)}
+.cta-bg::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(var(--accent-rgb),.09) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),.09) 1px,transparent 1px);
+  background-size:36px 36px;background-position:-1px -1px;
+  -webkit-mask-image:radial-gradient(55% 70% at 88% 12%,#000 0%,transparent 75%);mask-image:radial-gradient(55% 70% at 88% 12%,#000 0%,transparent 75%)}
+.cta-bg::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(var(--accent-rgb),.0) 30%,rgba(var(--accent-rgb),.85) 82%,transparent 100%)}
 .cta>*:not(.cta-bg){position:relative}
 .cta h2{font-size:calc(var(--hs) * clamp(34px,4.8vw,62px));line-height:1.05;max-width:16ch}
 .cta p{color:var(--text-soft);font-size:18px;max-width:44ch}
 .cta-row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
 .mail{font-family:var(--mono);font-size:15px;color:var(--glow);text-decoration:none;border-bottom:1px solid rgba(var(--glow-rgb),.35);padding-bottom:2px;overflow-wrap:anywhere}
 .mail:hover{border-color:var(--glow)}
+.wa-ico{flex:none}
+
+.cform{display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;margin-top:8px;padding-top:28px;border-top:1px solid var(--line)}
+.cform-h{font-family:var(--display);font-weight:var(--head-w);font-size:20px;color:var(--text-primary)}
+.cform-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--text-secondary)}
+.cform input,.cform textarea{font:inherit;font-size:16px;color:var(--text-primary);background:rgba(var(--canvas-rgb),.72);border:1px solid var(--line-strong);border-radius:calc(12px*var(--rk));padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical}
+.cform input:focus,.cform textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.22)}
+.cform [aria-invalid="true"]{border-color:#E5484D}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cform-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.cform-status{font-size:13px;color:var(--text-secondary)}
+.cform-status.ok{color:var(--glow)}.cform-status.err{color:#FF8A8A}
+.cform button[disabled]{opacity:.6;cursor:wait;transform:none}
+@media (max-width:640px){.cform-row{grid-template-columns:1fr}}
+@media (min-width:1000px){
+  .cta{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(40px,5vw,80px);row-gap:22px;align-content:center}
+  .cta>*:not(.cta-bg):not(.cform){grid-column:1}
+  .cta .cform{grid-column:2;grid-row:1 / span 5;align-self:center;max-width:none;margin:0;padding:clamp(24px,3vw,36px);border:1px solid var(--line);border-top-color:rgba(var(--accent-rgb),.35);border-radius:calc(20px*var(--rk));background:rgba(var(--canvas-rgb),.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .cta .cform-row{grid-template-columns:1fr}
+}
 
 footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 .foot .logo-word{font-size:17px;color:var(--text-primary)}
@@ -707,7 +736,7 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <div class="faq-side ent">
 <span class="kicker part" data-i="faq.eyebrow">Dúvidas</span>
 <h2 class="part" id="h-faq" data-i="faq.title">Perguntas que sempre aparecem.</h2>
-<p class="part"><span data-i="faq.text">Não achou a sua? Escreva para a gente em</span> <a href="mailto:contato@eliorahub.space">contato@eliorahub.space</a></p>
+<p class="part"><span data-i="faq.text">Não achou a sua? Escreva para a gente em</span> <a href="mailto:contato@eliorahub.space?subject=D%C3%BAvida%20pelo%20site" id="faqmail">contato@eliorahub.space</a></p>
 </div>
 <div>
 <details><summary><span data-i="faq.list.0.q">Preciso entender de IA para contratar?</span><span class="plus" aria-hidden="true">+</span></summary><p class="ans" data-i="faq.list.0.a">Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.</p></details>
@@ -729,10 +758,21 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <h2 class="part" id="h-cta" data-i="contact.title">Vamos conversar sobre o seu projeto?</h2>
 <p class="part" data-i="contact.text">Conte o que você quer resolver. Respondemos com um primeiro caminho e uma estimativa de prazo.</p>
 <div class="cta-row part">
-<a class="btn btn-primary" id="mailbtn" href="mailto:contato@eliorahub.space?subject=Projeto%20com%20a%20Eliora"><span data-i="contact.button">Escrever para a Eliora</span><span class="arrow" aria-hidden="true">→</span></a>
-<a class="mail" href="mailto:contato@eliorahub.space">contato@eliorahub.space</a>
+<a class="btn btn-primary" id="wabtn" href="https://wa.me/5511973377784?text=Ol%C3%A1%2C%20Eliora!%20Vim%20pelo%20site%20e%20quero%20conversar%20sobre%20um%20projeto%3A%20" target="_blank" rel="noopener"><svg class="wa-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span data-i="contact.button">Chamar no WhatsApp</span><span class="arrow" aria-hidden="true">→</span></a>
 </div>
-<span class="mono part" style="color:var(--text-secondary)" data-i="contact.note">O botão abre o seu e-mail, já endereçado para a nossa equipe.</span>
+<form class="cform part" id="cform" action="/api/contact" method="post" novalidate>
+<span class="cform-h" data-i="form.title">Ou deixe uma mensagem aqui</span>
+<div class="cform-row">
+<label><span data-i="form.name">Seu nome</span><input name="name" autocomplete="name" maxlength="120" required></label>
+<label><span data-i="form.contact">E-mail ou WhatsApp</span><input name="contact" autocomplete="email" maxlength="160" required></label>
+</div>
+<label><span data-i="form.message">Sobre o que você quer conversar?</span><textarea name="message" rows="4" maxlength="4000" required></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="cform-foot">
+<button class="btn btn-primary" type="submit" id="cform-btn"><span data-i="form.send">Enviar mensagem</span><span class="arrow" aria-hidden="true">→</span></button>
+<span class="cform-status mono" id="cform-status" role="status" aria-live="polite"></span>
+</div>
+</form>
 </div>
 </div>
 </section>
@@ -759,6 +799,7 @@ function videoT(p) { for (let i = 1; i < VIDEO_MAP.length; i++) { const a = VIDE
 const POSTER_URL = '';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
+const WA_NUMBER = '5511973377784'; // WhatsApp da Eliora: +55 11 97337-7784
 const COPY = {
 pt:{
 skip:'Pular para o conteúdo',tagline:'Tecnologia com Propósito.',cue:'Role para ver como funciona',
@@ -790,13 +831,14 @@ process:{eyebrow:'Como trabalhamos',title:'Do primeiro papo ao projeto no ar, em
 {title:'Protótipo',text:'Entregamos uma versão funcional em pouco tempo, para você testar antes de investir no projeto completo.'},
 {title:'Implantação',text:'Colocamos no ar, integramos com seus sistemas e treinamos quem vai usar no dia a dia.'},
 {title:'Evolução',text:'Acompanhamos os resultados, corrigimos o que for preciso e propomos os próximos passos.'}]},
-faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua? Escreva para a gente em',list:[
+faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua? Escreva para a gente em',subject:'Dúvida pelo site',list:[
 {q:'Preciso entender de IA para contratar?',a:'Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.'},
 {q:'Posso contratar só um dos serviços?',a:'Pode. Muitos clientes começam por um site ou por uma consultoria curta e depois seguem para outras frentes.'},
 {q:'Como ficam os dados da minha empresa?',a:'Definimos junto com você quais dados entram em cada projeto, quem acessa e onde ficam guardados, sempre dentro da LGPD.'},
 {q:'Quanto tempo leva um projeto?',a:'Depende do escopo. Após o diagnóstico, enviamos uma proposta com prazo e valor para cada etapa.'},
 {q:'E se eu já tiver um sistema funcionando?',a:'Melhor ainda. Partimos do que já existe, integramos por API e só trocamos o que realmente trava o seu dia a dia.'}]},
-contact:{eyebrow:'Fale com a gente',title:'Vamos conversar sobre o seu projeto?',text:'Conte o que você quer resolver. Respondemos com um primeiro caminho e uma estimativa de prazo.',button:'Escrever para a Eliora',subject:'Projeto com a Eliora',note:'O botão abre o seu e-mail, já endereçado para a nossa equipe.'},
+contact:{eyebrow:'Fale com a gente',title:'Vamos conversar sobre o seu projeto?',text:'Conte o que você quer resolver. Respondemos com um primeiro caminho e uma estimativa de prazo.',button:'Chamar no WhatsApp',subject:'Projeto com a Eliora',wa:'Olá, Eliora! Vim pelo site e quero conversar sobre um projeto: '},
+form:{title:'Ou deixe uma mensagem aqui',name:'Seu nome',contact:'E-mail ou WhatsApp',message:'Sobre o que você quer conversar?',send:'Enviar mensagem',sending:'Enviando…',ok:'Mensagem enviada. Respondemos em breve.',missing:'Preencha nome, contato e mensagem.',error:'Não foi possível enviar agora. Tente pelo WhatsApp.'},
 footer:{rights:'© 2026 Eliora. Todos os direitos reservados.'}
 },
 en:{
@@ -829,13 +871,14 @@ process:{eyebrow:'How we work',title:'From first conversation to launch, in four
 {title:'Prototype',text:'We deliver a working version quickly, so you can test it before investing in the full project.'},
 {title:'Deployment',text:'We go live, connect it to your systems and train the people who will use it every day.'},
 {title:'Evolution',text:'We track results, fix what needs fixing and propose the next steps.'}]},
-faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours? Write to us at",list:[
+faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours? Write to us at",subject:'Question from the website',list:[
 {q:'Do I need to understand AI to work with you?',a:'No. You bring the business problem and we turn it into a plan and into software. We explain every decision in plain language.'},
 {q:'Can I hire just one of the services?',a:'Yes. Many clients start with a website or a short consulting engagement and move on to other areas later.'},
 {q:"What happens to my company's data?",a:'Together with you, we define which data goes into each project, who can access it and where it is stored, in line with data protection laws.'},
 {q:'How long does a project take?',a:'It depends on the scope. After discovery, we send a proposal with timeline and price for each stage.'},
 {q:'What if I already have a system running?',a:'Even better. We start from what exists, connect through APIs and only replace what truly slows your day down.'}]},
-contact:{eyebrow:'Talk to us',title:'Shall we talk about your project?',text:'Tell us what you want to solve. We reply with a first path forward and an estimated timeline.',button:'Write to Eliora',subject:'Project with Eliora',note:'The button opens your email app, already addressed to our team.'},
+contact:{eyebrow:'Talk to us',title:'Shall we talk about your project?',text:'Tell us what you want to solve. We reply with a first path forward and an estimated timeline.',button:'Message us on WhatsApp',subject:'Project with Eliora',wa:'Hi, Eliora! I found you through your website and would like to talk about a project: '},
+form:{title:'Or leave us a message here',name:'Your name',contact:'Email or WhatsApp',message:'What would you like to talk about?',send:'Send message',sending:'Sending…',ok:'Message sent. We will get back to you soon.',missing:'Please fill in your name, contact and message.',error:'We could not send it right now. Try WhatsApp instead.'},
 footer:{rights:'© 2026 Eliora. All rights reserved.'}
 }
 };
@@ -895,7 +938,7 @@ function applyLang(lang) {
   $$('[data-i]').forEach((el) => { const v = getKey(t, el.getAttribute('data-i')); if (typeof v === 'string' && el.textContent !== v) el.textContent = v; });
   $$('[data-split]').forEach((el, i) => { const v = getKey(t, el.getAttribute('data-split')); if (typeof v === 'string' && el._t !== v) { el._t = v; splitInto(el, v, 17 + i * 101); } });
   $$('.lang').forEach((b) => { const on = b.getAttribute('data-lang') === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  const mb = $('#mailbtn'); if (mb) mb.href = 'mailto:contato@eliorahub.space?subject=' + encodeURIComponent(t.contact.subject);
+  const wb = $('#wabtn'); if (wb) wb.href = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(t.contact.wa);
   if (hold) hold.relabel();
   bands.forEach((b) => { b.op = -1; b.k = -1; });
   if (scrubOn) updateCaptions(shown);
@@ -1036,15 +1079,7 @@ function drawScene(p) {
   ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   paint(ctx, W, H, sceneP(p), { wide: S.wide, tall: S.tall });
 }
-/* o quadro final (o símbolo formado) também vira o fundo do bloco de contato */
-function paintCtaBg() {
-  const el = $('#cta-bg'); if (!el) return;
-  const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  paint(g, W, H, 1, { wide: true, tall: false, cx: W * 0.74, cy: H * 0.42 });
-  el.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-}
-addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } paintCtaBg(); });
+addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } });
 
 /* ================= hero: progresso, bandas, vídeo ================= */
 const hero = $('#topo'), stage = $('#stage'), video = $('#hero-video');
@@ -1284,6 +1319,37 @@ function pinToFinalStates() { if (hold) hold.finish(); proc.style.setProperty('-
 function unpinFinalStates() { lastPl = -1; lastTp = -1; procStep(); threadStep(); }
 RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); applyHeroMode(); } });
 
+/* FAQ: assunto do e-mail no idioma da página */
+(function faqMail() {
+  const link = $('#faqmail'); if (!link) return;
+  const set = () => { link.href = 'mailto:contato@eliorahub.space?subject=' + encodeURIComponent(COPY[LANG].faq.subject); };
+  set(); $$('.lang').forEach((l) => l.addEventListener('click', () => setTimeout(set)));
+})();
+
+/* ================= formulário de contato ================= */
+(function contactForm() {
+  const f = $('#cform'); if (!f) return;
+  const st = $('#cform-status'), btn = $('#cform-btn');
+  const say = (key, cls) => { st._k = key; st.textContent = COPY[LANG].form[key]; st.className = 'cform-status mono ' + (cls || ''); };
+  $$('.lang').forEach((b) => b.addEventListener('click', () => setTimeout(() => { if (st._k) st.textContent = COPY[LANG].form[st._k]; })));
+  const q = new URLSearchParams(location.search).get('contato');
+  if (q === 'ok') say('ok', 'ok'); else if (q === 'erro') say('error', 'err');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f).entries());
+    let bad = false;
+    ['name', 'contact', 'message'].forEach((k) => { const el = f.elements[k]; const v = (data[k] || '').trim(); const no = !v || (k === 'message' && v.length < 5); el.setAttribute('aria-invalid', no ? 'true' : 'false'); if (no) bad = true; });
+    if (bad) { say('missing', 'err'); return; }
+    btn.disabled = true; say('sending');
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else { say(j.error === 'fields' ? 'missing' : 'error', 'err'); if (j.error !== 'fields') st.textContent += ' (' + (j.error ? j.error + (j.code ? ' ' + j.code : '') : 'http ' + r.status) + ')'; }
+    } catch (err) { say('error', 'err'); }
+    btn.disabled = false;
+  });
+})();
+
 /* ================= início ================= */
 (function boot() {
   let lang = null; try { lang = localStorage.getItem('eliora-lang'); } catch (e) {}
@@ -1292,7 +1358,6 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
   $$('.lang').forEach((b) => b.addEventListener('click', () => { const l = b.getAttribute('data-lang'); try { localStorage.setItem('eliora-lang', l); } catch (e) {} applyLang(l); }));
   $$('.svc-ic path,.svc-ic circle,.svc-ic rect').forEach((p) => { try { const l = Math.ceil(p.getTotalLength()); p.style.setProperty('--len', l); } catch (e) {} });
   applyHeroMode();
-  paintCtaBg();
   initEntrances();
   placeNodes(); threadStep(); procStep(); onNav();
   addEventListener('scroll', () => { onThread(); procStep(); onNav(); }, { passive: true });
