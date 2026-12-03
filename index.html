@@ -407,7 +407,7 @@ footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
   body{animation:none}
 }
 
-/* ================= direções visuais (escolhidas por ?look= ou pela barra de ajustes) ================= */
+/* ================= direções visuais (escolhidas por ?look=) ================= */
 /* Grafite: preto quente, osso, um único sinal laranja. Hero em preto e branco. */
 html[data-look="grafite"]{
   --canvas:#0F0F0E;--canvas-rgb:15,15,14;--panel:#181816;--panel-rgb:24,24,22;--panel-2:#201F1D;
@@ -472,31 +472,6 @@ html[data-env="off"] .env{display:none}
 html[data-eyebrows="off"] .kicker,html[data-eyebrows="off"] .band-tag,html[data-eyebrows="off"] .svc-top .mono{display:none}
 html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 
-/* ================= barra de ajustes (só aparece com ?ajustes na URL) ================= */
-.tw-fab{position:fixed;right:16px;bottom:16px;z-index:120;appearance:none;border:1px solid #3a3a3a;background:#111;color:#f2f2f2;font:500 13px/1 system-ui,sans-serif;padding:12px 16px;border-radius:10px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.tw{position:fixed;top:0;right:0;bottom:0;z-index:121;width:min(340px,100vw);box-sizing:border-box;background:#111;color:#e9e9e9;border-left:1px solid #2a2a2a;font:13px/1.4 system-ui,-apple-system,sans-serif;overflow-y:auto;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.7,.2,1);padding:0 0 80px;letter-spacing:0;text-transform:none;text-shadow:none}
-.tw.open{transform:none}
-.tw-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;background:#111;border-bottom:1px solid #2a2a2a}
-.tw-head b{font-size:14px}
-.tw-x{appearance:none;border:0;background:#222;color:#eee;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px}
-.tw-grp{padding:12px 16px;border-bottom:1px solid #222}
-.tw-grp>span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8d8d8d;margin-bottom:8px}
-.tw-row{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:8px;margin:7px 0}
-.tw-row label{color:#cfcfcf}
-.tw-row output{font:11px ui-monospace,monospace;color:#9a9a9a;min-width:36px;text-align:right}
-.tw input[type=range]{width:100%;accent-color:#e9e9e9}
-.tw select{width:100%;background:#1c1c1c;color:#eee;border:1px solid #333;border-radius:6px;padding:6px}
-.tw input[type=color]{width:100%;height:28px;padding:0;border:1px solid #333;border-radius:6px;background:#1c1c1c}
-.tw input[type=checkbox]{justify-self:start;width:18px;height:18px;accent-color:#e9e9e9}
-.tw-looks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tw-look{appearance:none;cursor:pointer;text-align:left;border:1px solid #333;background:#181818;color:#eee;border-radius:8px;padding:9px 10px;font:500 13px system-ui,sans-serif}
-.tw-look i{display:flex;gap:3px;margin-bottom:6px}
-.tw-look i b{width:14px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.15)}
-.tw-look.on{border-color:#e9e9e9}
-.tw-acts{display:flex;gap:8px;padding:14px 16px}
-.tw-acts button{flex:1;appearance:none;cursor:pointer;border:1px solid #333;background:#1c1c1c;color:#eee;border-radius:8px;padding:10px;font:500 13px system-ui,sans-serif}
-.tw-acts button.pri{background:#eee;color:#111;border-color:#eee}
-.tw-note{padding:0 16px;color:#8d8d8d;font-size:12px}
 </style>
 </head>
 <body>
@@ -1365,7 +1340,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
     try {
       const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else { say(j.error === 'fields' ? 'missing' : 'error', 'err'); if (j.error !== 'fields') st.textContent += ' (' + (j.error ? j.error + (j.code ? ' ' + j.code : '') : 'http ' + r.status) + ')'; }
+      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else { say(j.error === 'fields' ? 'missing' : 'error', 'err'); }
     } catch (err) { say('error', 'err'); }
     btn.disabled = false;
   });
@@ -1387,9 +1362,8 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
 })();
 </script>
 <script>
-/* ================= direções visuais e barra de ajustes =================
-   ?look=atual|grafite|cerrado|cobalto escolhe a direção; ?ajustes abre a barra.
-   A barra é ferramenta de prévia: remover antes de publicar a versão final. */
+/* ================= direções visuais =================
+   ?look=atual|grafite|cerrado|cobalto escolhe a direção (padrão: preto e amarelo). */
 (() => {
   const root = document.documentElement;
   const FONTS = ['Geist', 'Sora', 'Inter', 'Schibsted Grotesk', 'Familjen Grotesk', 'Hanken Grotesk', 'IBM Plex Sans', 'Archivo', 'Bricolage Grotesque', 'Unbounded', 'Syne', 'Instrument Sans', 'Manrope'];
@@ -1401,9 +1375,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
     cerrado: { name: 'Cerrado', sw: ['#0D1511', '#142019', '#E57A3C', '#F2D3A6'], canvas: '#0D1511', accent: '#E57A3C', text: '#EEF0E7', display: 'Familjen Grotesk', body: 'Hanken Grotesk', mono: 'IBM Plex Mono', headW: 600, track: -0.03, hs: 1, rk: 0.6, eyebrows: true, vt: 'duo', lo: '#0B1611', hi: '#F2D3A6', scrim: 1, grain: 0.05, env: true },
     cobalto: { name: 'Cobalto', sw: ['#F0F1F3', '#FFFFFF', '#2B3DFF', '#0B0D12'], canvas: '#F0F1F3', accent: '#2B3DFF', text: '#0B0D12', display: 'IBM Plex Sans', body: 'IBM Plex Sans', mono: 'IBM Plex Mono', headW: 600, track: -0.035, hs: 1, rk: 0.3, eyebrows: false, vt: 'duo', lo: '#060A1C', hi: '#C9D0FF', scrim: 1, grain: 0, env: false }
   };
-  const KEY = 'eliora-ajustes';
   const q = new URLSearchParams(location.search);
-  const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} } };
   const loaded = new Set(['Sora', 'Inter', 'IBM Plex Mono']);
   function loadFont(f) {
     if (!f || loaded.has(f)) return; loaded.add(f);
@@ -1449,56 +1421,15 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
     root.setAttribute('data-motion', s.motion === false ? 'off' : 'on');
     [s.display, s.body, s.mono].forEach(loadFont);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = s.canvas;
-    if (tweaksOn) store.set(s);
-    sync();
     dispatchEvent(new Event('eliora:look'));
   }
   const fromLook = (k) => { const L = LOOKS[k]; return { look: k, canvas: L.canvas, accent: L.accent, text: L.text, display: L.display, body: L.body, mono: L.mono, headW: L.headW, track: L.track, hs: L.hs, rk: L.rk, eyebrows: L.eyebrows, vt: L.vt, lo: L.lo, hi: L.hi, scrim: L.scrim, grain: L.grain, env: L.env, motion: true }; };
 
   /* estado inicial: ?look= vence o que estava salvo */
   const qLook = q.get('look');
-  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : ((q.has('ajustes') && store.get()) || fromLook('sinal'));
+  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : fromLook('sinal');
   if (!LOOKS[init.look]) init = fromLook('sinal');
-  const tweaksOn = q.has('ajustes');
-  let sync = () => {};
   
-  if (tweaksOn) {
-    const fab = document.createElement('button'); fab.className = 'tw-fab'; fab.type = 'button'; fab.textContent = 'Ajustes';
-    const pane = document.createElement('aside'); pane.className = 'tw'; pane.setAttribute('aria-label', 'Barra de ajustes visuais');
-    const opt = (arr, v) => arr.map((f) => '<option' + (f === v ? ' selected' : '') + '>' + f + '</option>').join('');
-    const row = (lab, html, out) => '<div class="tw-row"><label>' + lab + '</label>' + html + (out ? '<output data-o="' + out + '"></output>' : '<span></span>') + '</div>';
-    const rng = (k, a, b, step) => '<input type="range" data-k="' + k + '" min="' + a + '" max="' + b + '" step="' + step + '">';
-    pane.innerHTML =
-      '<div class="tw-head"><b>Ajustes</b><button class="tw-x" type="button" aria-label="Fechar">×</button></div>' +
-      '<div class="tw-grp"><span>Direção</span><div class="tw-looks">' + Object.keys(LOOKS).map((k) => '<button type="button" class="tw-look" data-look="' + k + '"><i>' + LOOKS[k].sw.map((c) => '<b style="background:' + c + '"></b>').join('') + '</i>' + LOOKS[k].name + '</button>').join('') + '</div></div>' +
-      '<div class="tw-grp"><span>Cores</span>' + row('Fundo', '<input type="color" data-k="canvas">') + row('Destaque', '<input type="color" data-k="accent">') + row('Texto', '<input type="color" data-k="text">') + '</div>' +
-      '<div class="tw-grp"><span>Tipografia</span>' + row('Títulos', '<select data-k="display">' + opt(FONTS) + '</select>') + row('Texto', '<select data-k="body">' + opt(FONTS) + '</select>') + row('Mono', '<select data-k="mono">' + opt(MONOS) + '</select>') +
-        row('Peso título', rng('headW', 400, 700, 100), 'headW') + row('Espaçamento', rng('track', -0.07, 0.02, 0.005), 'track') + row('Tamanho título', rng('hs', 0.8, 1.25, 0.01), 'hs') + '</div>' +
-      '<div class="tw-grp"><span>Forma</span>' + row('Cantos', rng('rk', 0, 1.5, 0.05), 'rk') + row('Rótulos caixa alta', '<input type="checkbox" data-k="eyebrows">') + row('Brilho de fundo', '<input type="checkbox" data-k="env">') + row('Grão', rng('grain', 0, 0.2, 0.01), 'grain') + row('Sombra do texto', rng('scrim', 0.3, 1, 0.05), 'scrim') + '</div>' +
-      '<div class="tw-grp"><span>Movimento</span>' + row('Entradas animadas', '<input type="checkbox" data-k="motion">') + '</div>' +
-      '<div class="tw-acts"><button type="button" class="pri" data-a="copy">Copiar ajustes</button><button type="button" data-a="reset">Resetar</button></div>' +
-      '<p class="tw-note">Copie os ajustes e cole na conversa para eu aplicar no site.</p>';
-    document.body.append(fab, pane);
-    fab.addEventListener('click', () => pane.classList.toggle('open'));
-    pane.querySelector('.tw-x').addEventListener('click', () => pane.classList.remove('open'));
-    pane.querySelectorAll('.tw-look').forEach((b) => b.addEventListener('click', () => apply(fromLook(b.dataset.look), true)));
-    pane.addEventListener('input', (e) => {
-      const k = e.target.dataset.k; if (!k) return;
-      const t = e.target; const v = t.type === 'checkbox' ? t.checked : t.type === 'range' ? parseFloat(t.value) : t.value;
-      apply(Object.assign({}, st, { [k]: v }), false);
-    });
-    pane.querySelector('[data-a="reset"]').addEventListener('click', () => apply(fromLook(st.look), true));
-    pane.querySelector('[data-a="copy"]').addEventListener('click', (e) => {
-      const txt = 'Ajustes Eliora: ' + JSON.stringify(st);
-      const done = () => { e.target.textContent = 'Copiado'; setTimeout(() => { e.target.textContent = 'Copiar ajustes'; }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => prompt('Copie:', txt)); else prompt('Copie:', txt);
-    });
-    sync = () => {
-      pane.querySelectorAll('[data-k]').forEach((el) => { const v = st[el.dataset.k]; if (el.type === 'checkbox') el.checked = v !== false; else el.value = v; });
-      pane.querySelectorAll('output[data-o]').forEach((o) => { o.textContent = st[o.dataset.o]; });
-      pane.querySelectorAll('.tw-look').forEach((b) => b.classList.toggle('on', b.dataset.look === st.look));
-    };
-  }
   const isPreset = JSON.stringify(init) === JSON.stringify(fromLook(init.look));
   apply(init, isPreset);
 })();

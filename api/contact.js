@@ -8,7 +8,9 @@
 const TO = process.env.CONTACT_TO || 'contato@eliorahub.space';
 const SMTP_USER = (process.env.SMTP_USER || 'contato@eliorahub.space').trim(); // padrao: a propria caixa da Eliora
 const LIMITS = { name: 120, contact: 160, message: 4000 };
-const hits = new Map(); // limite simples por IP (por instancia)
+const hits = new Map(); // limite por IP (por instancia do servidor)
+let recent = []; // limite geral, somando todos os IPs (por instancia)
+const ALLOWED_HOSTS = ['eliorahub.space', 'www.eliorahub.space'];
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
 const oneLine = (v) => v.replace(/[\n\t]+/g, ' ');
@@ -16,9 +18,22 @@ const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>
 
 function limited(ip) {
   const now = Date.now(), win = 10 * 60 * 1000;
+  if (hits.size > 5000) hits.clear(); // evita que a memoria cresca sem fim
   const list = (hits.get(ip) || []).filter((t) => now - t < win);
   list.push(now); hits.set(ip, list);
-  return list.length > 5;
+  recent = recent.filter((t) => now - t < win); recent.push(now);
+  return list.length > 5 || recent.length > 30;
+}
+
+// Aceita so envios feitos a partir do proprio site (bloqueia robos e outros sites postando aqui)
+function sameSite(req) {
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  const fetchSite = req.headers['sec-fetch-site'];
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') return false;
+  const src = req.headers.origin || req.headers.referer;
+  if (!src) return false;
+  let h; try { h = new URL(src).host.toLowerCase(); } catch (e) { return false; }
+  return h === host || ALLOWED_HOSTS.includes(h);
 }
 
 async function sendResend({ from, subject, text, html, replyTo }) {
@@ -40,7 +55,7 @@ function smtpTransport() {
   });
 }
 
-// Resumo seguro do erro (sem senha): codigo, comando SMTP e resposta do servidor
+// Resumo seguro do erro (sem senha), so para o log do Vercel: codigo, comando SMTP e resposta do servidor
 const errInfo = (e) => ({ code: (e && (e.code || e.responseCode)) || 'unknown', command: e && e.command, response: e && String(e.response || e.message || '').slice(0, 160) });
 
 async function sendSmtp({ from, subject, text, html, replyTo }) {
@@ -54,15 +69,9 @@ module.exports = async (req, res) => {
     if (wantsJson) return res.status(code).json(ok ? { ok: true } : { ok: false, error });
     res.statusCode = 303; res.setHeader('Location', '/?contato=' + (ok ? 'ok' : 'erro') + '#contato'); res.end();
   };
-  // Diagnostico: GET /api/contact?check=1 testa o login no SMTP sem enviar nada
-  if (req.method === 'GET' && req.query && req.query.check) {
-    const info = { smtpUser: SMTP_USER, smtpPass: !!process.env.SMTP_PASS, resend: !!process.env.RESEND_API_KEY,
-      host: process.env.SMTP_HOST || 'smtp.umbler.com (padrao)', port: Number(process.env.SMTP_PORT || 587), env: process.env.VERCEL_ENV || 'local' };
-    if (!info.smtpPass) return res.status(200).json({ ok: false, step: 'config', ...info });
-    try { await smtpTransport().verify(); return res.status(200).json({ ok: true, step: 'login', ...info }); }
-    catch (e) { return res.status(200).json({ ok: false, step: 'login', ...info, ...errInfo(e) }); }
-  }
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ ok: false, error: 'method' }); }
+
+  if (!sameSite(req)) return reply(403, false, 'origin');
 
   const b = req.body && typeof req.body === 'object' ? req.body : {};
   if (clean(b.website, 200)) return reply(200, true); // honeypot: robo preencheu o campo escondido
@@ -71,7 +80,7 @@ module.exports = async (req, res) => {
   const message = clean(b.message, LIMITS.message);
   if (!name || !contact || message.length < 5) return reply(400, false, 'fields');
 
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limited(ip)) return reply(429, false, 'rate');
 
   const useResend = !!process.env.RESEND_API_KEY;
@@ -89,7 +98,6 @@ module.exports = async (req, res) => {
   } catch (e) {
     const info = errInfo(e);
     console.error('contact: send failed', JSON.stringify(info));
-    if (wantsJson) return res.status(502).json({ ok: false, error: 'send', code: info.code });
     return reply(502, false, 'send');
   }
 };
