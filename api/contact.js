@@ -28,13 +28,21 @@ async function sendResend({ from, subject, text, html, replyTo }) {
   if (!r.ok) throw new Error('resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
 }
 
-async function sendSmtp({ from, subject, text, html, replyTo }) {
+function smtpTransport() {
   const nodemailer = require('nodemailer');
   const port = Number(process.env.SMTP_PORT || 587);
-  const t = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.umbler.com', port, secure: port === 465, requireTLS: port !== 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  return nodemailer.createTransport({
+    host: (process.env.SMTP_HOST || 'smtp.umbler.com').trim(), port, secure: port === 465, requireTLS: port !== 465,
+    auth: { user: (process.env.SMTP_USER || '').trim(), pass: process.env.SMTP_PASS },
+    connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000
   });
+}
+
+// Resumo seguro do erro (sem senha): codigo, comando SMTP e resposta do servidor
+const errInfo = (e) => ({ code: (e && (e.code || e.responseCode)) || 'unknown', command: e && e.command, response: e && String(e.response || e.message || '').slice(0, 160) });
+
+async function sendSmtp({ from, subject, text, html, replyTo }) {
+  const t = smtpTransport();
   await t.sendMail({ from, to: TO, subject, text, html, replyTo: replyTo || undefined });
 }
 
@@ -44,6 +52,14 @@ module.exports = async (req, res) => {
     if (wantsJson) return res.status(code).json(ok ? { ok: true } : { ok: false, error });
     res.statusCode = 303; res.setHeader('Location', '/?contato=' + (ok ? 'ok' : 'erro') + '#contato'); res.end();
   };
+  // Diagnostico: GET /api/contact?check=1 testa o login no SMTP sem enviar nada
+  if (req.method === 'GET' && req.query && req.query.check) {
+    const info = { smtpUser: !!process.env.SMTP_USER, smtpPass: !!process.env.SMTP_PASS, resend: !!process.env.RESEND_API_KEY,
+      host: process.env.SMTP_HOST || 'smtp.umbler.com (padrao)', port: Number(process.env.SMTP_PORT || 587), env: process.env.VERCEL_ENV || 'local' };
+    if (!info.smtpUser || !info.smtpPass) return res.status(200).json({ ok: false, step: 'config', ...info });
+    try { await smtpTransport().verify(); return res.status(200).json({ ok: true, step: 'login', ...info }); }
+    catch (e) { return res.status(200).json({ ok: false, step: 'login', ...info, ...errInfo(e) }); }
+  }
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ ok: false, error: 'method' }); }
 
   const b = req.body && typeof req.body === 'object' ? req.body : {};
@@ -69,7 +85,9 @@ module.exports = async (req, res) => {
     await (useResend ? sendResend : sendSmtp)({ from, subject, text, html, replyTo: isEmail ? contact : '' });
     return reply(200, true);
   } catch (e) {
-    console.error('contact: send failed', e && e.message);
+    const info = errInfo(e);
+    console.error('contact: send failed', JSON.stringify(info));
+    if (wantsJson) return res.status(502).json({ ok: false, error: 'send', code: info.code });
     return reply(502, false, 'send');
   }
 };

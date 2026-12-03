@@ -338,10 +338,18 @@ main{position:relative}
 @keyframes ansIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (max-width:900px){.faq{grid-template-columns:1fr;gap:32px}.faq-side{position:static}}
 
-/* contato: o quadro final da cena volta como imagem */
+/* contato: grade e brilho discretos no canto */
 .cta{position:relative;overflow:hidden;border-radius:calc(30px*var(--rk));border:1px solid var(--line);padding:clamp(36px,7vw,88px);min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;background:var(--panel)}
-.cta-bg{position:absolute;inset:0;background:var(--canvas) 50% 50%/cover no-repeat}
-.cta-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--canvas-rgb),.9) 0%,rgba(var(--canvas-rgb),.55) 55%,rgba(var(--canvas-rgb),.2) 100%)}
+.cta-bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(60% 75% at 92% 0%,rgba(var(--accent-rgb),.16),transparent 70%),
+    radial-gradient(45% 60% at 0% 100%,rgba(var(--accent-rgb),.06),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%)}
+.cta-bg::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(var(--accent-rgb),.09) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--accent-rgb),.09) 1px,transparent 1px);
+  background-size:36px 36px;background-position:-1px -1px;
+  -webkit-mask-image:radial-gradient(55% 70% at 88% 12%,#000 0%,transparent 75%);mask-image:radial-gradient(55% 70% at 88% 12%,#000 0%,transparent 75%)}
+.cta-bg::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent 0%,rgba(var(--accent-rgb),.0) 30%,rgba(var(--accent-rgb),.85) 82%,transparent 100%)}
 .cta>*:not(.cta-bg){position:relative}
 .cta h2{font-size:calc(var(--hs) * clamp(34px,4.8vw,62px));line-height:1.05;max-width:16ch}
 .cta p{color:var(--text-soft);font-size:18px;max-width:44ch}
@@ -362,6 +370,12 @@ main{position:relative}
 .cform-status.ok{color:var(--glow)}.cform-status.err{color:#FF8A8A}
 .cform button[disabled]{opacity:.6;cursor:wait;transform:none}
 @media (max-width:640px){.cform-row{grid-template-columns:1fr}}
+@media (min-width:1000px){
+  .cta{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:clamp(40px,5vw,80px);row-gap:22px;align-content:center}
+  .cta>*:not(.cta-bg):not(.cform){grid-column:1}
+  .cta .cform{grid-column:2;grid-row:1 / span 5;align-self:center;max-width:none;margin:0;padding:clamp(24px,3vw,36px);border:1px solid var(--line);border-top-color:rgba(var(--accent-rgb),.35);border-radius:calc(20px*var(--rk));background:rgba(var(--canvas-rgb),.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .cta .cform-row{grid-template-columns:1fr}
+}
 
 footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 .foot .logo-word{font-size:17px;color:var(--text-primary)}
@@ -1062,15 +1076,7 @@ function drawScene(p) {
   ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
   paint(ctx, W, H, sceneP(p), { wide: S.wide, tall: S.tall });
 }
-/* o quadro final (o símbolo formado) também vira o fundo do bloco de contato */
-function paintCtaBg() {
-  const el = $('#cta-bg'); if (!el) return;
-  const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  paint(g, W, H, 1, { wide: true, tall: false, cx: W * 0.74, cy: H * 0.42 });
-  el.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-}
-addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } paintCtaBg(); });
+addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } });
 
 /* ================= hero: progresso, bandas, vídeo ================= */
 const hero = $('#topo'), stage = $('#stage'), video = $('#hero-video');
@@ -1287,7 +1293,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
     try {
       const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else say(j.error === 'fields' ? 'missing' : 'error', 'err');
+      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else { say(j.error === 'fields' ? 'missing' : 'error', 'err'); if (j.error !== 'fields') st.textContent += ' (' + (j.error ? j.error + (j.code ? ' ' + j.code : '') : 'http ' + r.status) + ')'; }
     } catch (err) { say('error', 'err'); }
     btn.disabled = false;
   });
@@ -1301,7 +1307,6 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
   $$('.lang').forEach((b) => b.addEventListener('click', () => { const l = b.getAttribute('data-lang'); try { localStorage.setItem('eliora-lang', l); } catch (e) {} applyLang(l); }));
   $$('.svc-ic path,.svc-ic circle,.svc-ic rect').forEach((p) => { try { const l = Math.ceil(p.getTotalLength()); p.style.setProperty('--len', l); } catch (e) {} });
   applyHeroMode();
-  paintCtaBg();
   initEntrances();
   placeNodes(); threadStep(); procStep(); onNav();
   addEventListener('scroll', () => { onThread(); procStep(); onNav(); }, { passive: true });
