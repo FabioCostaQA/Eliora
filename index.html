@@ -1273,7 +1273,8 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
 (function contactForm() {
   const f = $('#cform'); if (!f) return;
   const st = $('#cform-status'), btn = $('#cform-btn');
-  const say = (key, cls) => { st.textContent = COPY[LANG].form[key]; st.className = 'cform-status mono ' + (cls || ''); };
+  const say = (key, cls) => { st._k = key; st.textContent = COPY[LANG].form[key]; st.className = 'cform-status mono ' + (cls || ''); };
+  $$('.lang').forEach((b) => b.addEventListener('click', () => setTimeout(() => { if (st._k) st.textContent = COPY[LANG].form[st._k]; })));
   const q = new URLSearchParams(location.search).get('contato');
   if (q === 'ok') say('ok', 'ok'); else if (q === 'erro') say('error', 'err');
   f.addEventListener('submit', async (e) => {
