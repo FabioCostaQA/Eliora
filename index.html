@@ -141,6 +141,8 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .scene,.hero video{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;opacity:0;transition:opacity .9s var(--e-soft);will-change:transform;transform:translateZ(0)}
 .stage.video-ready video{opacity:1}
+/* vida no topo antes da rolagem: a faísca respira e a poeira de luz flutua */
+.idle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--shade-rgb),.62) 0%,rgba(var(--shade-rgb),.4) 30%,rgba(var(--shade-rgb),0) 52%),radial-gradient(ellipse 120% 90% at 55% 45%,rgba(var(--canvas-rgb),0) 35%,rgba(var(--canvas-rgb),.62) 100%),linear-gradient(180deg,rgba(var(--canvas-rgb),.5),rgba(var(--canvas-rgb),0) 18%)}
 .bands{position:absolute;inset:0;pointer-events:none}
 .band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;text-shadow:var(--tshadow)}
@@ -195,7 +197,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce){
   .hero{height:auto}
   .stage{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end}
-  .hero video,.bands,.cue,.hud{display:none}
+  .hero video,.bands,.cue,.hud,.idle{display:none}
   .static-copy{display:block;position:relative;width:100%;padding:120px 0 56px}
   .static-copy .band-in::before{opacity:1}
   .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(var(--canvas-rgb),.9) 0%,rgba(var(--canvas-rgb),.72) 30%,rgba(var(--canvas-rgb),0) 62%)}
@@ -507,6 +509,7 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <div class="stage" id="stage">
 <canvas class="scene" id="scene" aria-hidden="true"></canvas>
 <video id="hero-video" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
+<canvas class="idle" id="idle" aria-hidden="true"></canvas>
 <div class="scrim" aria-hidden="true"></div>
 
 <div class="bands" id="bands">
@@ -749,7 +752,7 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
 const VIDEO_URL = 'assets/hero-jornada.mp4';   /* jornada cinematográfica: faísca → rede → grade → símbolo */
-const VIDEO_BYTES = 9843643;
+const VIDEO_BYTES = 10616906;
 /* rolagem → segundo do vídeo, alinhado às legendas (faísca até a 1ª legenda, rede na 2ª, grade na 3ª, símbolo na última) */
 const VIDEO_MAP = [[0, 0], [0.3, 0.5], [0.52, 6], [0.74, 12], [0.93, 18.04], [1, 18.04]];
 function videoT(p) { for (let i = 1; i < VIDEO_MAP.length; i++) { const a = VIDEO_MAP[i - 1], b = VIDEO_MAP[i]; if (p <= b[0]) return a[1] + (b[1] - a[1]) * ((p - a[0]) / (b[0] - a[0] || 1)); } return VIDEO_MAP[VIDEO_MAP.length - 1][1]; }
@@ -1082,7 +1085,7 @@ let seekBusy = false, pendingTime = null;
 function requestSeek(t) { if (!video.duration) return; if (seekBusy) { pendingTime = t; return; } seekBusy = true; video.currentTime = t; }
 video.addEventListener('seeked', () => { seekBusy = false; if (pendingTime !== null) { const t = pendingTime; pendingTime = null; requestSeek(t); } });
 video.addEventListener('error', () => { seekBusy = false; pendingTime = null; failVideo(); });
-function render(p) { if (videoMode) requestSeek(Math.min(videoT(p), video.duration - 0.02)); else drawScene(p); updateCaptions(p); }
+function render(p) { idleKick(); if (videoMode) requestSeek(Math.min(videoT(p), video.duration - 0.02)); else drawScene(p); updateCaptions(p); }
 function tick(now) {
   const dt = Math.min(100, now - (lastTick || now)); lastTick = now;
   if (loadK < 1) { loadK = clamp((now - loadStart) / 1100, 0, 1); loadK = loadK * loadK * (3 - 2 * loadK); }
@@ -1123,6 +1126,47 @@ async function loadHeroBlob() {
     requestSeek(Math.min(videoT(heroProgress()), video.duration - 0.02));
   }, { once: true });
 }
+/* topo parado não pode parecer congelado: enquanto a rolagem está no começo, a faísca pulsa e partículas de luz flutuam ao redor */
+const idleCv = $('#idle'), idleCx = idleCv.getContext('2d');
+const SPARK = { x: 0.658, y: 0.49 };   /* posição da faísca no quadro do vídeo (1920x1080) */
+const MOTES = Array.from({ length: 46 }, (_, i) => { const r = Math.sin(i * 12.9898) * 43758.5453; const f = r - Math.floor(r); const g = (Math.sin(i * 78.233) * 9631.17) % 1; return { a: f * Math.PI * 2, d: 0.05 + Math.abs(g) * 0.34, s: 0.04 + f * 0.1, z: 1 + Math.abs(g) * 2.2, ph: i * 1.7 }; });
+let idleRaf = null, idleW = 0, idleH = 0, idleRgb = '255,214,10', idleGlow = '255,233,133';
+function idleSize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2); idleW = stage.clientWidth; idleH = stage.clientHeight;
+  idleCv.width = Math.round(idleW * dpr); idleCv.height = Math.round(idleH * dpr); idleCx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cs = getComputedStyle(document.documentElement); idleRgb = (cs.getPropertyValue('--accent-rgb') || idleRgb).trim(); idleGlow = (cs.getPropertyValue('--glow-rgb') || idleGlow).trim();
+}
+function idleFrame(now) {
+  idleRaf = null;
+  const fade = clamp(1 - shown / 0.2, 0, 1);
+  idleCx.clearRect(0, 0, idleW, idleH);
+  if (fade <= 0 || !heroOnScreen || !scrubOn || RM.matches) return;
+  const sc = Math.max(idleW / 1920, idleH / 1080), ox = (idleW - 1920 * sc) / 2, oy = (idleH - 1080 * sc) / 2;
+  const x = ox + SPARK.x * 1920 * sc, y = oy + SPARK.y * 1080 * sc, u = 1080 * sc, t = now / 1000;
+  const breath = 0.5 + 0.5 * Math.sin(t * 1.9);
+  idleCx.globalCompositeOperation = 'lighter';
+  let r = u * (0.07 + 0.035 * breath);
+  let g = idleCx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + idleGlow + ',' + (0.55 * fade * (0.55 + 0.45 * breath)) + ')'); g.addColorStop(0.35, 'rgba(' + idleRgb + ',' + (0.22 * fade) + ')'); g.addColorStop(1, 'rgba(' + idleRgb + ',0)');
+  idleCx.fillStyle = g; idleCx.beginPath(); idleCx.arc(x, y, r, 0, 6.2832); idleCx.fill();
+  r = u * (0.22 + 0.05 * breath);
+  g = idleCx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + idleRgb + ',' + (0.09 * fade) + ')'); g.addColorStop(1, 'rgba(' + idleRgb + ',0)');
+  idleCx.fillStyle = g; idleCx.beginPath(); idleCx.arc(x, y, r, 0, 6.2832); idleCx.fill();
+  for (const m of MOTES) {
+    const a = m.a + t * m.s * 0.5, d = u * (m.d + 0.012 * Math.sin(t * 0.7 + m.ph));
+    const mx = x + Math.cos(a) * d * 1.35, my = y + Math.sin(a) * d * 0.8 + Math.sin(t * 0.45 * m.z + m.ph) * u * 0.018;
+    const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * (1.2 + m.s * 8) + m.ph));
+    const al = Math.min(1, fade * tw * (1.05 - m.d));
+    idleCx.fillStyle = 'rgba(' + idleGlow + ',' + al.toFixed(3) + ')';
+    idleCx.beginPath(); idleCx.arc(mx, my, m.z, 0, 6.2832); idleCx.fill();
+  }
+  idleCx.globalCompositeOperation = 'source-over';
+  idleRaf = requestAnimationFrame(idleFrame);
+}
+function idleKick() { if (idleRaf === null && scrubOn && heroOnScreen && !RM.matches && shown < 0.2) idleRaf = requestAnimationFrame(idleFrame); }
+addEventListener('resize', () => { if (scrubOn) idleSize(); });
+addEventListener('eliora:look', () => { if (scrubOn) idleSize(); });
 function failVideo() { videoMode = false; stage.classList.remove('video-ready'); stage.classList.add('video-failed'); if (scrubOn) render(shown); }
 
 /* hero estático: as cinco condições, iguais no CSS e aqui */
@@ -1130,7 +1174,7 @@ const GATES = ['(max-width: 720px)', '(orientation: portrait) and (max-width: 10
 const MQLS = GATES.map((q) => matchMedia(q));
 function enableScrub() {
   if (scrubOn) return; scrubOn = true;
-  measure(); initHeroOnce();
+  measure(); idleSize(); initHeroOnce();
   addEventListener('scroll', onScroll, { passive: true });
   bands.forEach((b) => { b.op = -1; b.k = -1; });
   loadStart = performance.now(); if (loadK < 1) loadK = 0;
