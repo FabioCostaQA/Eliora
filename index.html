@@ -357,9 +357,12 @@ main{position:relative}
 .mail{font-family:var(--mono);font-size:15px;color:var(--glow);text-decoration:none;border-bottom:1px solid rgba(var(--glow-rgb),.35);padding-bottom:2px;overflow-wrap:anywhere}
 .mail:hover{border-color:var(--glow)}
 .wa-ico{flex:none}
-.copymail{font:inherit;color:var(--glow);background:none;border:0;padding:0 0 2px;border-bottom:1px dashed rgba(var(--glow-rgb),.5);cursor:copy}
-.copymail:hover{border-bottom-style:solid}
-.copy-ok{font-size:12px;color:var(--glow);margin-left:6px;white-space:nowrap}
+.mailpick{position:relative;display:inline-block}
+.mailpick>a{color:var(--glow)}
+.mailmenu{position:absolute;left:0;top:calc(100% + 8px);z-index:20;display:flex;flex-direction:column;min-width:180px;padding:6px;background:var(--panel);border:1px solid var(--line-strong);border-radius:calc(12px*var(--rk));box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mailmenu[hidden]{display:none}
+.mailmenu a{padding:10px 12px;border-radius:calc(8px*var(--rk));color:var(--text-primary);text-decoration:none;font-size:15px;cursor:pointer}
+.mailmenu a:hover,.mailmenu a:focus-visible{background:rgba(var(--accent-rgb),.14);color:var(--accent);outline:none}
 
 .cform{display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;margin-top:8px;padding-top:28px;border-top:1px solid var(--line)}
 .cform-h{font-family:var(--display);font-weight:var(--head-w);font-size:20px;color:var(--text-primary)}
@@ -736,7 +739,7 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <div class="faq-side ent">
 <span class="kicker part" data-i="faq.eyebrow">Dúvidas</span>
 <h2 class="part" id="h-faq" data-i="faq.title">Perguntas que sempre aparecem.</h2>
-<p class="part"><span data-i="faq.text">Não achou a sua?</span> <a href="#contato" data-i="faq.link">Mande sua pergunta pelo formulário</a> <span data-i="faq.or">ou escreva para</span> <button type="button" class="copymail" id="copymail" data-mail="contato@eliorahub.space">contato@eliorahub.space</button> <span class="copy-ok mono" id="copy-ok" role="status" aria-live="polite"></span></p>
+<p class="part"><span data-i="faq.text">Não achou a sua? Escreva para a gente em</span> <span class="mailpick"><a href="mailto:contato@eliorahub.space?subject=D%C3%BAvida%20pelo%20site" id="faqmail" aria-haspopup="menu" aria-expanded="false">contato@eliorahub.space</a><span class="mailmenu" id="mailmenu" role="menu" hidden><a role="menuitem" target="_blank" rel="noopener" data-kind="gmail">Gmail</a><a role="menuitem" target="_blank" rel="noopener" data-kind="outlook">Outlook</a><a role="menuitem" data-kind="app" data-i="faq.app">App de e-mail</a></span></span></p>
 </div>
 <div>
 <details><summary><span data-i="faq.list.0.q">Preciso entender de IA para contratar?</span><span class="plus" aria-hidden="true">+</span></summary><p class="ans" data-i="faq.list.0.a">Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.</p></details>
@@ -828,7 +831,7 @@ process:{eyebrow:'Como trabalhamos',title:'Do primeiro papo ao projeto no ar, em
 {title:'Protótipo',text:'Entregamos uma versão funcional em pouco tempo, para você testar antes de investir no projeto completo.'},
 {title:'Implantação',text:'Colocamos no ar, integramos com seus sistemas e treinamos quem vai usar no dia a dia.'},
 {title:'Evolução',text:'Acompanhamos os resultados, corrigimos o que for preciso e propomos os próximos passos.'}]},
-faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua?',link:'Mande sua pergunta pelo formulário',or:'ou escreva para',copied:'e-mail copiado',copyhint:'Clique para copiar o e-mail',list:[
+faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua? Escreva para a gente em',app:'App de e-mail',subject:'Dúvida pelo site',list:[
 {q:'Preciso entender de IA para contratar?',a:'Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.'},
 {q:'Posso contratar só um dos serviços?',a:'Pode. Muitos clientes começam por um site ou por uma consultoria curta e depois seguem para outras frentes.'},
 {q:'Como ficam os dados da minha empresa?',a:'Definimos junto com você quais dados entram em cada projeto, quem acessa e onde ficam guardados, sempre dentro da LGPD.'},
@@ -868,7 +871,7 @@ process:{eyebrow:'How we work',title:'From first conversation to launch, in four
 {title:'Prototype',text:'We deliver a working version quickly, so you can test it before investing in the full project.'},
 {title:'Deployment',text:'We go live, connect it to your systems and train the people who will use it every day.'},
 {title:'Evolution',text:'We track results, fix what needs fixing and propose the next steps.'}]},
-faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours?",link:'Send it through the form',or:'or write to',copied:'email copied',copyhint:'Click to copy the email',list:[
+faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours? Write to us at",app:'Email app',subject:'Question from the website',list:[
 {q:'Do I need to understand AI to work with you?',a:'No. You bring the business problem and we turn it into a plan and into software. We explain every decision in plain language.'},
 {q:'Can I hire just one of the services?',a:'Yes. Many clients start with a website or a short consulting engagement and move on to other areas later.'},
 {q:"What happens to my company's data?",a:'Together with you, we define which data goes into each project, who can access it and where it is stored, in line with data protection laws.'},
@@ -1275,16 +1278,22 @@ function pinToFinalStates() { if (hold) hold.finish(); proc.style.setProperty('-
 function unpinFinalStates() { lastPl = -1; lastTp = -1; procStep(); threadStep(); }
 RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); applyHeroMode(); } });
 
-/* FAQ: copiar o e-mail (mailto depende de app de e-mail instalado) */
-(function copyMail() {
-  const b = $('#copymail'), ok = $('#copy-ok'); if (!b) return;
-  b.title = COPY[LANG].faq.copyhint;
-  b.addEventListener('click', async () => {
-    const m = b.getAttribute('data-mail');
-    try { await navigator.clipboard.writeText(m); } catch (e) { const r = document.createRange(); r.selectNodeContents(b); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
-    ok.textContent = COPY[LANG].faq.copied; clearTimeout(b._t); b._t = setTimeout(() => { ok.textContent = ''; }, 2500);
-  });
-  $$('.lang').forEach((l) => l.addEventListener('click', () => setTimeout(() => { b.title = COPY[LANG].faq.copyhint; })));
+/* FAQ: o e-mail abre um menu (Gmail, Outlook ou app de e-mail), porque mailto sozinho falha sem app configurado */
+(function mailPicker() {
+  const link = $('#faqmail'), menu = $('#mailmenu'); if (!link || !menu) return;
+  const to = 'contato@eliorahub.space';
+  const urls = () => { const su = encodeURIComponent(COPY[LANG].faq.subject); return {
+    gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + su,
+    outlook: 'https://outlook.live.com/mail/0/deeplink/compose?to=' + to + '&subject=' + su,
+    app: 'mailto:' + to + '?subject=' + su }; };
+  const setHrefs = () => { const u = urls(); $$('a', menu).forEach((a) => { a.href = u[a.getAttribute('data-kind')]; }); link.href = u.app; };
+  const open = (v) => { menu.hidden = !v; link.setAttribute('aria-expanded', v ? 'true' : 'false'); if (v) $('a', menu).focus(); };
+  setHrefs();
+  link.addEventListener('click', (e) => { e.preventDefault(); open(menu.hidden); });
+  menu.addEventListener('click', () => open(false));
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.mailpick')) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { open(false); link.focus(); } });
+  $$('.lang').forEach((l) => l.addEventListener('click', () => setTimeout(setHrefs)));
 })();
 
 /* ================= formulário de contato ================= */
