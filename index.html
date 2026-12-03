@@ -134,6 +134,14 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   .logo-tag{font-size:8.5px;letter-spacing:.1em}
   .logo{--mark-h:30px}
 }
+@media (max-width:380px){
+  .nav .logo-tag{display:none}
+  .nav .logo{--mark-h:18px;gap:8px}
+  .nav .logo-word{font-size:16px}
+  .nav-r{gap:8px}
+  .lang{padding:5px 6px}
+  .flag{width:20px}
+}
 
 /* ================= hero (rolagem conduz a cena) ================= */
 .hero{position:relative;height:420vh}
@@ -949,7 +957,20 @@ function applyLang(lang) {
    Tudo depende só de p, então rolar para trás desfaz a cena. */
 const canvas = $('#scene');
 let ctx = canvas.getContext('2d');
-const S = { w: 0, h: 0, dpr: 1, wide: true, tall: false };
+const S = { w: 0, h: 0, dpr: 1, wide: true, tall: false, cy: null };
+/* hero estático em pé (celular): o símbolo fica abaixo dos botões, sem cruzar o texto */
+function drawStatic() {
+  stage.style.minHeight = ''; measure(); S.tall = S.h > S.w * 1.1; S.cy = null;
+  if (S.tall) {
+    const row = document.querySelector('.static-copy .band-row');
+    const bottom = row ? row.getBoundingClientRect().bottom - stage.getBoundingClientRect().top : S.h * 0.5;
+    const u = Math.min(S.h * 0.95, S.w * 1.05) / 100;
+    const cy = bottom + 28 + 22 * u, need = Math.ceil(cy + 34 * u);
+    if (need > S.h) { stage.style.minHeight = need + 'px'; measure(); }
+    S.cy = cy;
+  }
+  drawScene(1); S.tall = false; S.cy = null;
+}
 const N = 60;
 const NODES = [];
 (function build() {
@@ -1077,9 +1098,9 @@ function paint(c, W, H, sp, opt) {
 function drawScene(p) {
   const W = S.w, H = S.h; if (!W || !H) return;
   ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-  paint(ctx, W, H, sceneP(p), { wide: S.wide, tall: S.tall });
+  paint(ctx, W, H, sceneP(p), { wide: S.wide, tall: S.tall, cy: S.cy });
 }
-addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } });
+addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else drawStatic(); });
 
 /* ================= hero: progresso, bandas, vídeo ================= */
 const hero = $('#topo'), stage = $('#stage'), video = $('#hero-video');
@@ -1209,7 +1230,7 @@ const GATES = ['(max-width: 720px)', '(orientation: portrait) and (max-width: 10
 const MQLS = GATES.map((q) => matchMedia(q));
 function enableScrub() {
   if (scrubOn) return; scrubOn = true;
-  measure(); idleSize(); initHeroOnce();
+  stage.style.minHeight = ''; measure(); idleSize(); initHeroOnce();
   addEventListener('scroll', onScroll, { passive: true });
   bands.forEach((b) => { b.op = -1; b.k = -1; });
   loadStart = performance.now(); if (loadK < 1) loadK = 0;
@@ -1220,12 +1241,12 @@ function disableScrub() {
   if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
   if (scrubOn) removeEventListener('scroll', onScroll);
   scrubOn = false;
-  measure(); S.tall = S.h > S.w * 1.1; drawScene(1); S.tall = false;  /* o quadro final da cena, composto com o texto estático */
+  drawStatic();  /* o quadro final da cena, composto com o texto estático */
 }
 function applyHeroMode() { if (MQLS.some((m) => m.matches)) disableScrub(); else enableScrub(); }
 MQLS.forEach((m) => m.addEventListener('change', applyHeroMode));
 let rzT = null;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { measure(); if (scrubOn) render(shown); else { S.tall = S.h > S.w * 1.1; drawScene(1); S.tall = false; } }, 120); });
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { measure(); if (scrubOn) render(shown); else drawStatic(); }, 120); });
 
 /* ================= fio de luz pela página (assinatura) ================= */
 const main = $('#main'), thread = $('#thread');
