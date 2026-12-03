@@ -357,6 +357,10 @@ main{position:relative}
 .mail{font-family:var(--mono);font-size:15px;color:var(--glow);text-decoration:none;border-bottom:1px solid rgba(var(--glow-rgb),.35);padding-bottom:2px;overflow-wrap:anywhere}
 .mail:hover{border-color:var(--glow)}
 .wa-ico{flex:none}
+.copymail{font:inherit;color:var(--glow);background:none;border:0;padding:0 0 2px;border-bottom:1px dashed rgba(var(--glow-rgb),.5);cursor:copy}
+.copymail:hover{border-bottom-style:solid}
+.copy-ok{font-size:12px;color:var(--glow);margin-left:6px;white-space:nowrap}
+
 .cform{display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;margin-top:8px;padding-top:28px;border-top:1px solid var(--line)}
 .cform-h{font-family:var(--display);font-weight:var(--head-w);font-size:20px;color:var(--text-primary)}
 .cform-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -732,7 +736,7 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <div class="faq-side ent">
 <span class="kicker part" data-i="faq.eyebrow">Dúvidas</span>
 <h2 class="part" id="h-faq" data-i="faq.title">Perguntas que sempre aparecem.</h2>
-<p class="part"><span data-i="faq.text">Não achou a sua? Escreva para a gente em</span> <a href="mailto:contato@eliorahub.space">contato@eliorahub.space</a></p>
+<p class="part"><span data-i="faq.text">Não achou a sua?</span> <a href="#contato" data-i="faq.link">Mande sua pergunta pelo formulário</a> <span data-i="faq.or">ou escreva para</span> <button type="button" class="copymail" id="copymail" data-mail="contato@eliorahub.space">contato@eliorahub.space</button> <span class="copy-ok mono" id="copy-ok" role="status" aria-live="polite"></span></p>
 </div>
 <div>
 <details><summary><span data-i="faq.list.0.q">Preciso entender de IA para contratar?</span><span class="plus" aria-hidden="true">+</span></summary><p class="ans" data-i="faq.list.0.a">Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.</p></details>
@@ -824,7 +828,7 @@ process:{eyebrow:'Como trabalhamos',title:'Do primeiro papo ao projeto no ar, em
 {title:'Protótipo',text:'Entregamos uma versão funcional em pouco tempo, para você testar antes de investir no projeto completo.'},
 {title:'Implantação',text:'Colocamos no ar, integramos com seus sistemas e treinamos quem vai usar no dia a dia.'},
 {title:'Evolução',text:'Acompanhamos os resultados, corrigimos o que for preciso e propomos os próximos passos.'}]},
-faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua? Escreva para a gente em',list:[
+faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou a sua?',link:'Mande sua pergunta pelo formulário',or:'ou escreva para',copied:'e-mail copiado',copyhint:'Clique para copiar o e-mail',list:[
 {q:'Preciso entender de IA para contratar?',a:'Não. Você traz o problema do negócio e nós traduzimos em um plano e em software. Explicamos cada decisão em linguagem simples.'},
 {q:'Posso contratar só um dos serviços?',a:'Pode. Muitos clientes começam por um site ou por uma consultoria curta e depois seguem para outras frentes.'},
 {q:'Como ficam os dados da minha empresa?',a:'Definimos junto com você quais dados entram em cada projeto, quem acessa e onde ficam guardados, sempre dentro da LGPD.'},
@@ -864,7 +868,7 @@ process:{eyebrow:'How we work',title:'From first conversation to launch, in four
 {title:'Prototype',text:'We deliver a working version quickly, so you can test it before investing in the full project.'},
 {title:'Deployment',text:'We go live, connect it to your systems and train the people who will use it every day.'},
 {title:'Evolution',text:'We track results, fix what needs fixing and propose the next steps.'}]},
-faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours? Write to us at",list:[
+faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours?",link:'Send it through the form',or:'or write to',copied:'email copied',copyhint:'Click to copy the email',list:[
 {q:'Do I need to understand AI to work with you?',a:'No. You bring the business problem and we turn it into a plan and into software. We explain every decision in plain language.'},
 {q:'Can I hire just one of the services?',a:'Yes. Many clients start with a website or a short consulting engagement and move on to other areas later.'},
 {q:"What happens to my company's data?",a:'Together with you, we define which data goes into each project, who can access it and where it is stored, in line with data protection laws.'},
@@ -1270,6 +1274,18 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 function pinToFinalStates() { if (hold) hold.finish(); proc.style.setProperty('--pl', '1'); pSteps.forEach((s) => s.classList.add('on')); thread.style.setProperty('--tp', '1'); }
 function unpinFinalStates() { lastPl = -1; lastTp = -1; procStep(); threadStep(); }
 RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); applyHeroMode(); } });
+
+/* FAQ: copiar o e-mail (mailto depende de app de e-mail instalado) */
+(function copyMail() {
+  const b = $('#copymail'), ok = $('#copy-ok'); if (!b) return;
+  b.title = COPY[LANG].faq.copyhint;
+  b.addEventListener('click', async () => {
+    const m = b.getAttribute('data-mail');
+    try { await navigator.clipboard.writeText(m); } catch (e) { const r = document.createRange(); r.selectNodeContents(b); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    ok.textContent = COPY[LANG].faq.copied; clearTimeout(b._t); b._t = setTimeout(() => { ok.textContent = ''; }, 2500);
+  });
+  $$('.lang').forEach((l) => l.addEventListener('click', () => setTimeout(() => { b.title = COPY[LANG].faq.copyhint; })));
+})();
 
 /* ================= formulário de contato ================= */
 (function contactForm() {
