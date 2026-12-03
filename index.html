@@ -1323,7 +1323,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
 
   /* estado inicial: ?look= vence o que estava salvo */
   const qLook = q.get('look');
-  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : (store.get() || fromLook('atual'));
+  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : ((q.has('ajustes') && store.get()) || fromLook('atual'));
   if (!LOOKS[init.look]) init = fromLook('atual');
   const tweaksOn = q.has('ajustes');
   let sync = () => {};
