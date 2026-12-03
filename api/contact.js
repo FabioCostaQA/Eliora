@@ -1,5 +1,6 @@
 // Formulario de contato: recebe nome, contato e mensagem e envia por e-mail para a Eliora.
-// Configure no Vercel (Settings > Environment Variables) UMA das opcoes:
+// Configure no Vercel (projeto eliora > Settings > Environment Variables, marcando Production E Preview)
+// UMA das opcoes (depois de salvar, e preciso um novo deploy para valer):
 //   SMTP (Umbler): SMTP_USER = contato@eliorahub.space, SMTP_PASS = senha da caixa
 //                  (SMTP_HOST padrao smtp.umbler.com, SMTP_PORT padrao 587 com STARTTLS)
 //   Resend: RESEND_API_KEY (e MAIL_FROM com um dominio verificado no Resend)
