@@ -748,8 +748,11 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <script>
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
-const VIDEO_URL = '';   /* a cena desenhada é o hero; o vídeo ficou de fora */
-const VIDEO_BYTES = 7539521;
+const VIDEO_URL = 'assets/hero-jornada.mp4';   /* jornada cinematográfica: faísca → rede → grade → símbolo */
+const VIDEO_BYTES = 9843643;
+/* rolagem → segundo do vídeo, alinhado às legendas (faísca até a 1ª legenda, rede na 2ª, grade na 3ª, símbolo na última) */
+const VIDEO_MAP = [[0, 0], [0.3, 0.5], [0.52, 6], [0.74, 12], [0.93, 18.04], [1, 18.04]];
+function videoT(p) { for (let i = 1; i < VIDEO_MAP.length; i++) { const a = VIDEO_MAP[i - 1], b = VIDEO_MAP[i]; if (p <= b[0]) return a[1] + (b[1] - a[1]) * ((p - a[0]) / (b[0] - a[0] || 1)); } return VIDEO_MAP[VIDEO_MAP.length - 1][1]; }
 const POSTER_URL = '';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
@@ -1079,7 +1082,7 @@ let seekBusy = false, pendingTime = null;
 function requestSeek(t) { if (!video.duration) return; if (seekBusy) { pendingTime = t; return; } seekBusy = true; video.currentTime = t; }
 video.addEventListener('seeked', () => { seekBusy = false; if (pendingTime !== null) { const t = pendingTime; pendingTime = null; requestSeek(t); } });
 video.addEventListener('error', () => { seekBusy = false; pendingTime = null; failVideo(); });
-function render(p) { if (videoMode) requestSeek(p * video.duration); else if (!VIDEO_URL || stage.classList.contains('video-failed')) drawScene(p); updateCaptions(p); }
+function render(p) { if (videoMode) requestSeek(Math.min(videoT(p), video.duration - 0.02)); else drawScene(p); updateCaptions(p); }
 function tick(now) {
   const dt = Math.min(100, now - (lastTick || now)); lastTick = now;
   if (loadK < 1) { loadK = clamp((now - loadStart) / 1100, 0, 1); loadK = loadK * loadK * (3 - 2 * loadK); }
@@ -1117,7 +1120,7 @@ async function loadHeroBlob() {
   video.load();
   video.addEventListener('canplay', () => {
     videoMode = true; stage.classList.add('video-ready');
-    requestSeek(heroProgress() * video.duration);
+    requestSeek(Math.min(videoT(heroProgress()), video.duration - 0.02));
   }, { once: true });
 }
 function failVideo() { videoMode = false; stage.classList.remove('video-ready'); stage.classList.add('video-failed'); if (scrubOn) render(shown); }
