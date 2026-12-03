@@ -133,7 +133,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 .scene,.hero video{position:absolute;inset:0;width:100%;height:100%}
 .hero video{object-fit:cover;opacity:0;transition:opacity .9s var(--e-soft);will-change:transform;transform:translateZ(0)}
 .stage.video-ready video{opacity:1}
-.stage:not(.video-failed) .scene{opacity:0}
 .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--shade-rgb),.62) 0%,rgba(var(--shade-rgb),.4) 30%,rgba(var(--shade-rgb),0) 52%),radial-gradient(ellipse 120% 90% at 55% 45%,rgba(var(--canvas-rgb),0) 35%,rgba(var(--canvas-rgb),.62) 100%),linear-gradient(180deg,rgba(var(--canvas-rgb),.5),rgba(var(--canvas-rgb),0) 18%)}
 .bands{position:absolute;inset:0;pointer-events:none}
 .band{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;text-shadow:var(--tshadow)}
@@ -188,8 +187,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce){
   .hero{height:auto}
   .stage{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end}
-  .hero video,.bands,.cue,.hud,.scene{display:none}
-  .stage{background-image:url('assets/hero-ending.jpg')!important;background-position:50% 80%}
+  .hero video,.bands,.cue,.hud{display:none}
   .static-copy{display:block;position:relative;width:100%;padding:120px 0 56px}
   .static-copy .band-in::before{opacity:1}
   .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(var(--canvas-rgb),.9) 0%,rgba(var(--canvas-rgb),.72) 30%,rgba(var(--canvas-rgb),0) 62%)}
@@ -334,7 +332,7 @@ main{position:relative}
 
 /* contato: o quadro final da cena volta como imagem */
 .cta{position:relative;overflow:hidden;border-radius:calc(30px*var(--rk));border:1px solid var(--line);padding:clamp(36px,7vw,88px);min-height:420px;display:flex;flex-direction:column;justify-content:flex-end;gap:28px;background:var(--panel)}
-.cta-bg{position:absolute;inset:0;background:url('assets/hero-ending.jpg') 50% 85%/cover no-repeat;opacity:.9}
+.cta-bg{position:absolute;inset:0;background:var(--canvas) 50% 50%/cover no-repeat}
 .cta-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--canvas-rgb),.9) 0%,rgba(var(--canvas-rgb),.55) 55%,rgba(var(--canvas-rgb),.2) 100%)}
 .cta>*:not(.cta-bg){position:relative}
 .cta h2{font-size:calc(var(--hs) * clamp(34px,4.8vw,62px));line-height:1.05;max-width:16ch}
@@ -399,15 +397,23 @@ html[data-look="cobalto"] .stage{--canvas:#060A1C}
 html[data-look="cobalto"] .nav.solid{background:rgba(11,13,18,.9);border-bottom-color:rgba(255,255,255,.08)}
 html[data-look="cobalto"] .env::after{opacity:.5}
 
-/* tratamento do vídeo do hero: original, preto e branco, duotone ou tingido */
-.vtone{position:absolute;inset:0;pointer-events:none;display:none}
-.vtone::before,.vtone::after{content:"";position:absolute;inset:0}
-html[data-vt="mono"] .hero video,html[data-vt="duo"] .hero video,html[data-vt="tint"] .hero video{filter:grayscale(1) contrast(var(--vt-contrast,1.08))}
-html[data-vt="mono"] .cta-bg,html[data-vt="duo"] .cta-bg,html[data-vt="tint"] .cta-bg{filter:grayscale(1)}
-html[data-vt="duo"] .vtone,html[data-vt="tint"] .vtone{display:block}
-html[data-vt="duo"] .vtone::before{background:var(--vt-hi,#FFD7C4);mix-blend-mode:multiply}
-html[data-vt="duo"] .vtone::after{background:var(--vt-lo,#0F0F0E);mix-blend-mode:lighten}
-html[data-vt="tint"] .vtone::before{background:var(--accent);mix-blend-mode:color;opacity:.85}
+
+/* Preto e amarelo: preto puro, amarelo de sinal, Geist. Grade técnica discreta no fundo. */
+html[data-look="sinal"]{
+  --canvas:#0A0A0A;--canvas-rgb:10,10,10;--panel:#131313;--panel-rgb:19,19,19;--panel-2:#1B1B1B;
+  --line:#262626;--line-strong:#5C5C5C;--line-rgb:92,92,92;
+  --accent:#FFD60A;--accent-rgb:255,214,10;--accent-hover:#FFE14D;--glow:#FFE985;--glow-rgb:255,233,133;
+  --violet:#3A3A3A;--violet-rgb:70,70,70;--shade-rgb:0,0,0;
+  --text-primary:#F4F4F1;--text-secondary:#A6A6A2;--text-dim:#81817C;--text-soft:#DCDCD8;--text-strong:#fff;--ink-on-accent:#0A0A0A;
+  --display:'Geist',system-ui,sans-serif;--body:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+  --head-w:600;--head-track:-.045em;--rk:.25;
+}
+html[data-look="sinal"] body{background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:72px 72px}
+html[data-look="sinal"] .stage{background:var(--canvas)}
+/* o símbolo do menu acompanha a paleta */
+.logo stop:first-child{stop-color:var(--glow)}
+.logo stop:last-child{stop-color:var(--accent)}
+.logo .mark-core{fill:var(--glow)}
 
 /* textura de grão e brilhos de fundo */
 html::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:var(--grain);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay}
@@ -490,7 +496,6 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <div class="stage" id="stage">
 <canvas class="scene" id="scene" aria-hidden="true"></canvas>
 <video id="hero-video" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
-<div class="vtone" aria-hidden="true"></div>
 <div class="scrim" aria-hidden="true"></div>
 
 <div class="bands" id="bands">
@@ -732,9 +737,9 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <script>
 'use strict';
 /* ====== vídeo do hero (Higgsfield). Se ele não carregar, a cena desenhada em canvas assume ====== */
-const VIDEO_URL = 'assets/hero-scrub.mp4';
+const VIDEO_URL = '';   /* a cena desenhada é o hero; o vídeo ficou de fora */
 const VIDEO_BYTES = 7539521;
-const POSTER_URL = 'assets/hero-poster.jpg';
+const POSTER_URL = '';
 
 const META = {pt:{title:'Eliora | Sites, SaaS e IA para empresas',desc:'A Eliora cria sites, produtos SaaS, agentes de IA, consultoria em IA e software sob medida para empresas que querem evoluir. Tecnologia com Propósito.'},en:{title:'Eliora | Websites, SaaS and AI for business',desc:'Eliora builds websites, SaaS products, AI agents, AI consulting and custom software for companies ready to evolve. Technology with Purpose.'}};
 const COPY = {
@@ -879,168 +884,150 @@ function applyLang(lang) {
   if (scrubOn) updateCaptions(shown);
 }
 
-/* ================= cena desenhada (substituta do vídeo, e plano B se ele falhar) ================= */
+/* ================= cena desenhada: a jornada até o símbolo da Eliora =================
+   faísca → a inteligência dá forma (rede) → a estrutura sustenta (grade) → o negócio evolui (os arcos do logo).
+   Tudo depende só de p, então rolar para trás desfaz a cena. */
 const canvas = $('#scene');
 let ctx = canvas.getContext('2d');
-const S = { w: 0, h: 0, dpr: 1, wide: true };
-const R = rng(7);
-const DUST = []; for (let i = 0; i < 150; i++) DUST.push({ x: R(), y: R() * 3.6 - 0.3, z: 0.25 + R() * 0.75, s: R(), hue: R() });
-/* galhos de luz: nascem do rastro da faísca, curvam para fora e para baixo */
-const BR = [];
-(function grow() {
-  for (let i = 0; i < 16; i++) {
-    const sp = 0.2 + i / 16 * 0.38 + R() * 0.02;
-    const side = i % 2 ? 1 : -1;
-    const b = { sp, side, len: 0.18 + R() * 0.22, bend: 0.3 + R() * 0.5, drop: 0.25 + R() * 0.35, kids: [] };
-    const nk = 1 + Math.floor(R() * 2);
-    for (let k = 0; k < nk; k++) b.kids.push({ at: 0.35 + R() * 0.45, side: R() < 0.6 ? side : -side, len: 0.06 + R() * 0.1, drop: 0.1 + R() * 0.25 });
-    BR.push(b);
+const S = { w: 0, h: 0, dpr: 1, wide: true, tall: false };
+const N = 60;
+const NODES = [];
+(function build() {
+  const r = rng(11);
+  for (let i = 0; i < N; i++) {
+    const col = i % 10, row = Math.floor(i / 10);
+    NODES.push({ ca: r() * Math.PI * 2, cr: 9 + Math.pow(r(), 0.8) * 34, sz: 0.7 + r() * 0.9, col, row, gx: (col - 4.5) * 6.6, gy: (row - 2.5) * 6.6, ax: 0, ay: 0 });
   }
 })();
-/* rede no plano: nós em coordenadas do plano (u lateral, v profundidade) */
-const NET = [];
-(function net() {
-  const r = rng(29);
-  for (let i = 0; i < 110; i++) {
-    const v = Math.pow(r(), 0.85);
-    const u = (r() * 2 - 1);
-    NET.push({ u, v, d: Math.hypot(u * 0.9, (v - 0.18) * 1.6), s: 0.5 + r() * 0.9 });
-  }
-  NET.forEach((n, i) => {
-    const near = NET.map((m, j) => [j, Math.hypot(n.u - m.u, (n.v - m.v) * 1.8)]).filter((a) => a[0] !== i).sort((a, b) => a[1] - b[1]).slice(0, 2);
-    n.e = near.filter((a) => a[1] < 0.5).map((a) => a[0]);
-  });
-})();
+/* cada nó da grade vai para o arco mais próximo dele: o movimento final é curto e sem cruzamentos */
+const G_OUT = [], G_IN = [], G_BASE = [];
+NODES.forEach((n, i) => { if (n.row <= 2) G_OUT.push(i); else if (n.row <= 4) G_IN.push(i); else G_BASE.push(i); });
+const byKey = (a, b) => (NODES[b].col - NODES[a].col) || (NODES[a].row - NODES[b].row);
+G_OUT.sort(byKey); G_IN.sort(byKey); G_BASE.sort(byKey);
+G_OUT.forEach((id, k) => { const th = Math.PI * k / (G_OUT.length - 1); NODES[id].ax = Math.cos(th) * 30; NODES[id].ay = -Math.sin(th) * 30 + 8; });
+G_IN.forEach((id, k) => { const th = Math.PI * k / (G_IN.length - 1); NODES[id].ax = Math.cos(th) * 16; NODES[id].ay = -Math.sin(th) * 16 + 8; });
+G_BASE.forEach((id, k) => { NODES[id].ax = 30 - 60 * k / (G_BASE.length - 1); NODES[id].ay = 22; });
+const DUST = []; (function () { const r = rng(5); for (let i = 0; i < 34; i++) DUST.push({ a: r() * Math.PI * 2, r: 40 + r() * 40, s: 0.3 + r() * 0.5 }); })();
+const EDGES_A = [], EDGES_B = [];
+for (let i = 0; i < N; i++) { if (i % 10 !== 9 && i + 1 < N) EDGES_A.push([i, i + 1]); if (i + 10 < N) EDGES_A.push([i, i + 10]); }
+[G_OUT, G_IN, G_BASE].forEach((g) => { for (let k = 0; k < g.length - 1; k++) EDGES_B.push([g[k], g[k + 1], g === G_BASE ? 0.5 : 1]); });
+const PX = new Array(N), PY = new Array(N);
+
 function sprite(r, stops) {
   const c = document.createElement('canvas'); c.width = c.height = r * 2;
   const g = c.getContext('2d'); const gr = g.createRadialGradient(r, r, 0, r, r, r);
   stops.forEach((s) => gr.addColorStop(s[0], s[1])); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c;
 }
-const SP_GOLD = sprite(64, [[0, 'rgba(255,227,168,.6)'], [0.35, 'rgba(255,181,71,.22)'], [1, 'rgba(255,181,71,0)']]);
-const SP_DOT = sprite(32, [[0, 'rgba(255,246,220,1)'], [0.25, 'rgba(255,232,186,.9)'], [0.55, 'rgba(255,181,71,.28)'], [1, 'rgba(255,181,71,0)']]);
-const SP_HAZE = sprite(128, [[0, 'rgba(70,74,170,.22)'], [1, 'rgba(70,74,170,0)']]);
-const SP_HAZE2 = sprite(128, [[0, 'rgba(40,60,120,.26)'], [1, 'rgba(40,60,120,0)']]);
-let BG = null;
+/* as cores vêm da paleta ativa (variáveis CSS), então a cena acompanha a direção visual */
+let SP_GLOW, SP_DOT, SP_HAZE, C_ACC = '255,181,71', C_GLOW = '255,227,168';
+function sceneColors() {
+  const cs = getComputedStyle(document.documentElement);
+  C_ACC = (cs.getPropertyValue('--accent-rgb') || '255,181,71').trim();
+  C_GLOW = (cs.getPropertyValue('--glow-rgb') || '255,227,168').trim();
+  const hz = (cs.getPropertyValue('--violet-rgb') || '91,76,220').trim();
+  SP_GLOW = sprite(64, [[0, 'rgba(' + C_GLOW + ',.55)'], [0.4, 'rgba(' + C_ACC + ',.22)'], [1, 'rgba(' + C_ACC + ',0)']]);
+  SP_DOT = sprite(32, [[0, 'rgba(255,255,250,1)'], [0.22, 'rgba(' + C_GLOW + ',.95)'], [0.5, 'rgba(' + C_ACC + ',.3)'], [1, 'rgba(' + C_ACC + ',0)']]);
+  SP_HAZE = sprite(64, [[0, 'rgba(' + hz + ',.2)'], [1, 'rgba(' + hz + ',0)']]);
+}
+sceneColors();
 function measure() {
   const r = canvas.getBoundingClientRect();
   S.w = r.width; S.h = r.height; S.wide = S.w >= 860;
-  S.dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  S.dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.max(1, Math.round(S.w * S.dpr)); canvas.height = Math.max(1, Math.round(S.h * S.dpr));
-  BG = document.createElement('canvas'); BG.width = 4; BG.height = 256;
-  const g = BG.getContext('2d'); const lg = g.createLinearGradient(0, 0, 0, 256);
-  lg.addColorStop(0, '#0E1434'); lg.addColorStop(0.55, '#0A0E24'); lg.addColorStop(1, '#080A16');
-  g.fillStyle = lg; g.fillRect(0, 0, 4, 256);
 }
-const blit = (s, x, y, r, a) => { if (a <= 0.003) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(s, x - r, y - r, r * 2, r * 2); };
-function bez(p0, p1, p2, t) { const u = 1 - t; return u * u * p0 + 2 * u * t * p1 + t * t * p2; }
+let blitCtx = null;
+const blit = (s, x, y, r, a) => { if (a <= 0.003) return; blitCtx.globalAlpha = Math.min(1, a); blitCtx.drawImage(s, x - r, y - r, r * 2, r * 2); };
+/* progresso do hero (0 a 1) → ponto da cena; cada etapa termina quando a legenda dela está no auge */
+const SCENE_MAP = [[0, 0], [0.17, 0.03], [0.3, 0.2], [0.52, 0.44], [0.74, 0.7], [0.95, 1], [1, 1]];
+function sceneP(p) {
+  for (let i = 1; i < SCENE_MAP.length; i++) { const a = SCENE_MAP[i - 1], b = SCENE_MAP[i]; if (p <= b[0]) return a[1] + (b[1] - a[1]) * ((p - a[0]) / (b[0] - a[0] || 1)); }
+  return 1;
+}
+function paint(c, W, H, sp, opt) {
+  blitCtx = c;
+  c.clearRect(0, 0, W, H);
+  const wide = opt.wide, tall = opt.tall;
+  const cx = opt.cx != null ? opt.cx : (wide ? W * 0.68 : W * 0.5);
+  const cy = opt.cy != null ? opt.cy : (tall ? H * 0.68 : H * 0.5);
+  const u = Math.min(H * 0.95, W * (wide ? 0.62 : 1.05)) / 100;
+  const ss = smoothstep;
+  const spark = ss(sp, 0, 0.16), emerge = ss(sp, 0.2, 0.42), gridT = ss(sp, 0.44, 0.58), arcT = ss(sp, 0.76, 0.94);
+  const aA = ss(sp, 0.28, 0.42) * (1 - ss(sp, 0.8, 0.88));
+  const aB = ss(sp, 0.84, 0.97);
+  const flare = ss(sp, 0.9, 1);
+  const coreY = cy + 8 * u * arcT;
+  c.globalCompositeOperation = 'lighter';
+  if (emerge > 0.01 && wide) blit(SP_HAZE, cx, cy, u * 62, emerge);
+  const gr = u * (5 + spark * 9 + emerge * 14 + arcT * 8);
+  blit(SP_GLOW, cx, coreY, gr * 1.6, 0.4 + 0.6 * spark);
+  /* poeira de luz que converge para o centro: a faísca nasce dela */
+  const dustA = (1 - ss(sp, 0.2, 0.42)) * 0.8;
+  if (dustA > 0.01) {
+    c.globalAlpha = dustA; c.fillStyle = 'rgb(' + C_GLOW + ')';
+    const pull = 1 - 0.88 * ss(sp, 0, 0.26);
+    for (let i = 0; i < DUST.length; i++) {
+      const d = DUST[i], a = d.a + sp * 0.6 * d.s, sz = Math.max(1.5, u * 0.45 * d.s);
+      c.fillRect(cx + Math.cos(a) * d.r * u * pull, cy + Math.sin(a) * d.r * u * pull * 0.7, sz, sz);
+    }
+  }
+  c.globalAlpha = 1;
+  /* posições: nuvem, depois grade, depois os arcos do símbolo */
+  const rot = sp * 0.9 + 0.3 * Math.sin(sp * 5);
+  for (let i = 0; i < N; i++) {
+    const n = NODES[i], a = n.ca + rot * (1 - gridT);
+    const clx = Math.cos(a) * n.cr * u * emerge, cly = Math.sin(a) * n.cr * u * emerge * 0.8;
+    const x1 = lerp(clx, n.gx * u, gridT), y1 = lerp(cly, n.gy * u, gridT);
+    PX[i] = cx + lerp(x1, n.ax * u, arcT); PY[i] = cy + lerp(y1, n.ay * u, arcT);
+  }
+  if (aA > 0.01) {
+    c.strokeStyle = 'rgba(' + C_ACC + ',' + (0.36 * aA) + ')'; c.lineWidth = Math.max(1, u * 0.14);
+    c.beginPath();
+    for (const e of EDGES_A) { c.moveTo(PX[e[0]], PY[e[0]]); c.lineTo(PX[e[1]], PY[e[1]]); }
+    c.stroke();
+    /* pulsos de dados correndo pelas ligações */
+    for (let k = 0; k < 12; k++) {
+      const e = EDGES_A[(k * 13 + 3) % EDGES_A.length], t = (sp * 5 + k * 0.17) % 1;
+      blit(SP_DOT, lerp(PX[e[0]], PX[e[1]], t), lerp(PY[e[0]], PY[e[1]], t), u * 2.6, aA * Math.sin(Math.PI * t));
+    }
+  }
+  if (aB > 0.01) {
+    c.lineCap = 'round'; c.lineWidth = Math.max(2, u * 0.6);
+    for (const w of [1, 0.5]) {
+      c.strokeStyle = 'rgba(' + C_GLOW + ',' + (0.95 * aB * w) + ')';
+      c.beginPath();
+      for (const e of EDGES_B) if (e[2] === w) { c.moveTo(PX[e[0]], PY[e[0]]); c.lineTo(PX[e[1]], PY[e[1]]); }
+      c.stroke();
+    }
+  }
+  const nodeA = emerge * (1 - 0.75 * aB);
+  if (nodeA > 0.01) for (let i = 0; i < N; i++) blit(SP_DOT, PX[i], PY[i], u * 0.55 * NODES[i].sz * (1 - 0.5 * aB) * 4.2, nodeA);
+  /* o ponto central: é a faísca no começo e o núcleo do símbolo no fim */
+  const cr = u * (0.4 + spark * 1.3 + arcT * 0.3) * 4.2;
+  blit(SP_DOT, cx, coreY, cr, 1); blit(SP_DOT, cx, coreY, cr * 0.6, 1);
+  c.globalAlpha = 1;
+  if (flare > 0.01) {
+    const y = cy + 22 * u * arcT + u * 6, wd = u * 80;
+    const lg = c.createLinearGradient(cx - wd / 2, 0, cx + wd / 2, 0);
+    lg.addColorStop(0, 'rgba(' + C_ACC + ',0)'); lg.addColorStop(0.5, 'rgba(' + C_GLOW + ',' + (0.6 * flare) + ')'); lg.addColorStop(1, 'rgba(' + C_ACC + ',0)');
+    c.fillStyle = lg; c.fillRect(cx - wd / 2, y - 1, wd, 2);
+  }
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+}
 function drawScene(p) {
   const W = S.w, H = S.h; if (!W || !H) return;
   ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  ctx.drawImage(BG, 0, 0, W, H);
-  const ax = S.wide ? W * 0.66 : W * 0.5;
-  const fall = smoothstep(p, 0.02, 0.6);
-  const camY = fall * H * 2.2;                     /* a câmera desce com a faísca */
-  const sparkScreenY = H * (0.2 + 0.42 * fall);
-  const sparkWY = sparkScreenY + camY;
-  const land = smoothstep(p, 0.56, 0.64);
-  const planeY = H * (S.tall ? 0.42 : 0.7) + (1 - smoothstep(p, 0.42, 0.62)) * H * 0.75;
-  const netT = smoothstep(p, 0.6, 0.96);
-  ctx.globalCompositeOperation = 'lighter';
-  /* névoa em camadas, com paralaxe */
-  for (let i = 0; i < 5; i++) {
-    const hz = i / 5, par = 0.25 + hz * 0.5;
-    const y = ((H * (0.2 + i * 0.55) - camY * par) % (H * 2.6) + H * 2.6) % (H * 2.6) - H * 0.6;
-    blit(i % 2 ? SP_HAZE : SP_HAZE2, W * (0.2 + 0.6 * ((i * 0.37) % 1)), y, W * 0.55, 0.9);
-  }
-  /* poeira luminosa */
-  for (let i = 0; i < DUST.length; i++) {
-    const d = DUST[i];
-    const y = d.y * H - camY * d.z * 0.9;
-    if (y < -10 || y > H + 10) continue;
-    const sz = 0.6 + d.z * 1.8;
-    ctx.globalAlpha = 0.18 + d.z * 0.4;
-    ctx.fillStyle = d.hue < 0.7 ? 'rgb(255,226,170)' : 'rgb(150,150,255)';
-    ctx.fillRect(d.x * W, y, sz, sz);
-  }
-  /* galhos de luz em coordenadas do mundo */
-  ctx.lineCap = 'round';
-  for (let i = 0; i < BR.length; i++) {
-    const b = BR[i];
-    const g = smoothstep(p, b.sp, b.sp + 0.16);
-    if (g <= 0.002) continue;
-    const wy0 = H * (0.2 + 0.42 * smoothstep(b.sp, 0.02, 0.6)) + smoothstep(b.sp, 0.02, 0.6) * H * 2.2;
-    const sx = ax, sy = wy0 - camY;
-    const ex = sx + b.side * b.len * (S.wide ? W * 0.6 : W * 1.1), ey = sy + b.drop * H;
-    const cx1 = sx + b.side * b.len * W * b.bend * 0.4, cy1 = sy + b.drop * H * 0.1;
-    if (ey < -40 && sy < -40) continue;
-    const fade = 1 - 0.55 * land;
-    ctx.globalAlpha = 0.7 * fade; ctx.strokeStyle = 'rgba(255,200,120,1)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(sx, sy);
-    const steps = 18;
-    for (let s = 1; s <= steps; s++) { const t = g * s / steps; ctx.lineTo(bez(sx, cx1, ex, t), bez(sy, cy1, ey, t)); }
-    ctx.stroke();
-    blit(SP_DOT, bez(sx, cx1, ex, g), bez(sy, cy1, ey, g), 7, fade * (1 - 0.5 * smoothstep(p, b.sp + 0.16, b.sp + 0.3)));
-    for (let k = 0; k < b.kids.length; k++) {
-      const kd = b.kids[k];
-      const kg = clamp((g - kd.at) / (1 - kd.at), 0, 1);
-      if (kg <= 0) continue;
-      const kx = bez(sx, cx1, ex, kd.at), ky = bez(sy, cy1, ey, kd.at);
-      const kex = kx + kd.side * kd.len * W, key = ky + kd.drop * H;
-      ctx.globalAlpha = 0.45 * fade; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(kx, ky);
-      for (let s = 1; s <= 10; s++) { const t = kg * s / 10; ctx.lineTo(bez(kx, kx + kd.side * kd.len * W * 0.2, kex, t), bez(ky, ky + kd.drop * H * 0.6, key, t)); }
-      ctx.stroke();
-    }
-  }
-  /* plano de vidro e horizonte */
-  if (planeY < H + 20) {
-    ctx.globalCompositeOperation = 'source-over';
-    const pg = ctx.createLinearGradient(0, planeY, 0, H);
-    pg.addColorStop(0, 'rgba(6,8,18,.0)'); pg.addColorStop(0.08, 'rgba(6,8,18,.75)'); pg.addColorStop(1, 'rgba(5,6,14,.92)');
-    ctx.globalAlpha = 1; ctx.fillStyle = pg; ctx.fillRect(0, planeY, W, H - planeY);
-    ctx.globalCompositeOperation = 'lighter';
-    const hl = ctx.createLinearGradient(0, 0, W, 0);
-    const ha = 0.25 + 0.55 * netT;
-    hl.addColorStop(0, 'rgba(255,181,71,0)'); hl.addColorStop(ax / W, 'rgba(255,227,168,' + ha + ')'); hl.addColorStop(1, 'rgba(255,181,71,0)');
-    ctx.fillStyle = hl; ctx.globalAlpha = 1; ctx.fillRect(0, planeY - 1, W, 2);
-    blit(SP_GOLD, ax, planeY, W * 0.35 * (0.5 + netT), 0.35 * netT);
-    /* rede de luz que se espalha a partir do ponto de impacto */
-    const px = (n) => ax + n.u * W * (0.12 + 0.75 * n.v) * (S.wide ? 1 : 1.5);
-    const py = (n) => planeY + (H - planeY) * Math.pow(n.v, 1.5) * 1.05;
-    const vis = (n) => smoothstep(netT, n.d * 0.55, n.d * 0.55 + 0.3);
-    ctx.strokeStyle = 'rgba(255,205,130,1)'; ctx.lineWidth = 1;
-    for (let i = 0; i < NET.length; i++) {
-      const n = NET[i], a = vis(n); if (a <= 0.01) continue;
-      for (let j = 0; j < n.e.length; j++) {
-        const m = NET[n.e[j]], b = vis(m); if (b <= 0.01) continue;
-        ctx.globalAlpha = 0.42 * Math.min(a, b) * (0.5 + n.v);
-        ctx.beginPath(); ctx.moveTo(px(n), py(n)); ctx.lineTo(px(m), py(m)); ctx.stroke();
-      }
-    }
-    for (let i = 0; i < NET.length; i++) { const n = NET[i], a = vis(n); blit(SP_DOT, px(n), py(n), (3 + 6 * n.v) * n.s, a); }
-    /* onda do impacto */
-    const ring = smoothstep(p, 0.6, 0.8);
-    if (ring > 0 && ring < 1) {
-      ctx.globalAlpha = 0.6 * (1 - ring); ctx.strokeStyle = 'rgba(255,227,168,1)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.ellipse(ax, planeY + (H - planeY) * 0.08, W * 0.5 * ring, (H - planeY) * 0.25 * ring, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-  /* a faísca: rastro, halo e núcleo */
-  const sy2 = land > 0 ? lerp(sparkScreenY, planeY + (H - planeY) * 0.08, land) : sparkScreenY;
-  const speed = 1 - Math.abs(fall - 0.5) * 2;
-  if (land < 1) {
-    const tl = H * (0.04 + 0.22 * speed) * (1 - land);
-    const tg = ctx.createLinearGradient(0, sy2 - tl, 0, sy2);
-    tg.addColorStop(0, 'rgba(255,181,71,0)'); tg.addColorStop(1, 'rgba(255,227,168,.8)');
-    ctx.globalAlpha = 1; ctx.fillStyle = tg; ctx.fillRect(ax - 1, sy2 - tl, 2, tl);
-  }
-  const glow = 0.55 + 0.45 * smoothstep(p, 0, 0.12) + 0.4 * netT;
-  blit(SP_GOLD, ax, sy2, H * (0.09 + 0.08 * land + 0.06 * netT), glow);
-  blit(SP_DOT, ax, sy2, 16 + 8 * land, 1);
-  blit(SP_DOT, ax, sy2, 9, 1);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  paint(ctx, W, H, sceneP(p), { wide: S.wide, tall: S.tall });
 }
+/* o quadro final (o símbolo formado) também vira o fundo do bloco de contato */
+function paintCtaBg() {
+  const el = $('#cta-bg'); if (!el) return;
+  const W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  paint(g, W, H, 1, { wide: true, tall: false, cx: W * 0.74, cy: H * 0.42 });
+  el.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
+}
+addEventListener('eliora:look', () => { sceneColors(); if (scrubOn) render(shown); else { measure(); S.tall = S.h > S.w * 1.1; drawScene(1); } paintCtaBg(); });
 
 /* ================= hero: progresso, bandas, vídeo ================= */
 const hero = $('#topo'), stage = $('#stage'), video = $('#hero-video');
@@ -1247,6 +1234,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
   $$('.lang').forEach((b) => b.addEventListener('click', () => { const l = b.getAttribute('data-lang'); try { localStorage.setItem('eliora-lang', l); } catch (e) {} applyLang(l); }));
   $$('.svc-ic path,.svc-ic circle,.svc-ic rect').forEach((p) => { try { const l = Math.ceil(p.getTotalLength()); p.style.setProperty('--len', l); } catch (e) {} });
   applyHeroMode();
+  paintCtaBg();
   initEntrances();
   placeNodes(); threadStep(); procStep(); onNav();
   addEventListener('scroll', () => { onThread(); procStep(); onNav(); }, { passive: true });
@@ -1260,9 +1248,10 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
    A barra é ferramenta de prévia: remover antes de publicar a versão final. */
 (() => {
   const root = document.documentElement;
-  const FONTS = ['Sora', 'Inter', 'Schibsted Grotesk', 'Familjen Grotesk', 'Hanken Grotesk', 'IBM Plex Sans', 'Archivo', 'Bricolage Grotesque', 'Unbounded', 'Syne', 'Instrument Sans', 'Manrope'];
-  const MONOS = ['IBM Plex Mono', 'JetBrains Mono'];
+  const FONTS = ['Geist', 'Sora', 'Inter', 'Schibsted Grotesk', 'Familjen Grotesk', 'Hanken Grotesk', 'IBM Plex Sans', 'Archivo', 'Bricolage Grotesque', 'Unbounded', 'Syne', 'Instrument Sans', 'Manrope'];
+  const MONOS = ['Geist Mono', 'IBM Plex Mono', 'JetBrains Mono'];
   const LOOKS = {
+    sinal:   { name: 'Preto e amarelo', sw: ['#0A0A0A', '#141414', '#FFD60A', '#F4F4F1'], canvas: '#0A0A0A', accent: '#FFD60A', text: '#F4F4F1', display: 'Geist', body: 'Geist', mono: 'Geist Mono', headW: 600, track: -0.045, hs: 1, rk: 0.25, eyebrows: true, vt: 'orig', lo: '#0A0A0A', hi: '#FFE985', scrim: 1, grain: 0, env: false },
     atual:   { name: 'Atual',   sw: ['#080A16', '#0F1325', '#FFB547', '#F5F3EE'], canvas: '#080A16', accent: '#FFB547', text: '#F5F3EE', display: 'Sora', body: 'Inter', mono: 'IBM Plex Mono', headW: 600, track: -0.025, hs: 1, rk: 1, eyebrows: true, vt: 'orig', lo: '#080A16', hi: '#FFE3A8', scrim: 1, grain: 0, env: true },
     grafite: { name: 'Grafite', sw: ['#0F0F0E', '#181816', '#FF5B1F', '#EDEBE6'], canvas: '#0F0F0E', accent: '#FF5B1F', text: '#EDEBE6', display: 'Schibsted Grotesk', body: 'Schibsted Grotesk', mono: 'JetBrains Mono', headW: 700, track: -0.04, hs: 1.06, rk: 0.12, eyebrows: false, vt: 'mono', lo: '#0F0F0E', hi: '#FFD7C4', scrim: 1, grain: 0.06, env: false },
     cerrado: { name: 'Cerrado', sw: ['#0D1511', '#142019', '#E57A3C', '#F2D3A6'], canvas: '#0D1511', accent: '#E57A3C', text: '#EEF0E7', display: 'Familjen Grotesk', body: 'Hanken Grotesk', mono: 'IBM Plex Mono', headW: 600, track: -0.03, hs: 1, rk: 0.6, eyebrows: true, vt: 'duo', lo: '#0B1611', hi: '#F2D3A6', scrim: 1, grain: 0.05, env: true },
@@ -1316,19 +1305,19 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
     root.setAttribute('data-motion', s.motion === false ? 'off' : 'on');
     [s.display, s.body, s.mono].forEach(loadFont);
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = s.canvas;
-    store.set(s);
+    if (tweaksOn) store.set(s);
     sync();
+    dispatchEvent(new Event('eliora:look'));
   }
   const fromLook = (k) => { const L = LOOKS[k]; return { look: k, canvas: L.canvas, accent: L.accent, text: L.text, display: L.display, body: L.body, mono: L.mono, headW: L.headW, track: L.track, hs: L.hs, rk: L.rk, eyebrows: L.eyebrows, vt: L.vt, lo: L.lo, hi: L.hi, scrim: L.scrim, grain: L.grain, env: L.env, motion: true }; };
 
   /* estado inicial: ?look= vence o que estava salvo */
   const qLook = q.get('look');
-  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : ((q.has('ajustes') && store.get()) || fromLook('atual'));
-  if (!LOOKS[init.look]) init = fromLook('atual');
+  let init = qLook && LOOKS[qLook] ? fromLook(qLook) : ((q.has('ajustes') && store.get()) || fromLook('sinal'));
+  if (!LOOKS[init.look]) init = fromLook('sinal');
   const tweaksOn = q.has('ajustes');
   let sync = () => {};
-  if (!tweaksOn && !qLook && init.look === 'atual') { st = init; return; }
-
+  
   if (tweaksOn) {
     const fab = document.createElement('button'); fab.className = 'tw-fab'; fab.type = 'button'; fab.textContent = 'Ajustes';
     const pane = document.createElement('aside'); pane.className = 'tw'; pane.setAttribute('aria-label', 'Barra de ajustes visuais');
@@ -1341,9 +1330,7 @@ RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else {
       '<div class="tw-grp"><span>Cores</span>' + row('Fundo', '<input type="color" data-k="canvas">') + row('Destaque', '<input type="color" data-k="accent">') + row('Texto', '<input type="color" data-k="text">') + '</div>' +
       '<div class="tw-grp"><span>Tipografia</span>' + row('Títulos', '<select data-k="display">' + opt(FONTS) + '</select>') + row('Texto', '<select data-k="body">' + opt(FONTS) + '</select>') + row('Mono', '<select data-k="mono">' + opt(MONOS) + '</select>') +
         row('Peso título', rng('headW', 400, 700, 100), 'headW') + row('Espaçamento', rng('track', -0.07, 0.02, 0.005), 'track') + row('Tamanho título', rng('hs', 0.8, 1.25, 0.01), 'hs') + '</div>' +
-      '<div class="tw-grp"><span>Forma</span>' + row('Cantos', rng('rk', 0, 1.5, 0.05), 'rk') + row('Rótulos caixa alta', '<input type="checkbox" data-k="eyebrows">') + row('Brilho de fundo', '<input type="checkbox" data-k="env">') + row('Grão', rng('grain', 0, 0.2, 0.01), 'grain') + '</div>' +
-      '<div class="tw-grp"><span>Vídeo do topo</span>' + row('Tratamento', '<select data-k="vt"><option value="orig">Original</option><option value="mono">Preto e branco</option><option value="duo">Duotone</option><option value="tint">Tingido no destaque</option></select>') +
-        row('Duotone sombra', '<input type="color" data-k="lo">') + row('Duotone luz', '<input type="color" data-k="hi">') + row('Sombra do texto', rng('scrim', 0.3, 1, 0.05), 'scrim') + '</div>' +
+      '<div class="tw-grp"><span>Forma</span>' + row('Cantos', rng('rk', 0, 1.5, 0.05), 'rk') + row('Rótulos caixa alta', '<input type="checkbox" data-k="eyebrows">') + row('Brilho de fundo', '<input type="checkbox" data-k="env">') + row('Grão', rng('grain', 0, 0.2, 0.01), 'grain') + row('Sombra do texto', rng('scrim', 0.3, 1, 0.05), 'scrim') + '</div>' +
       '<div class="tw-grp"><span>Movimento</span>' + row('Entradas animadas', '<input type="checkbox" data-k="motion">') + '</div>' +
       '<div class="tw-acts"><button type="button" class="pri" data-a="copy">Copiar ajustes</button><button type="button" data-a="reset">Resetar</button></div>' +
       '<p class="tw-note">Copie os ajustes e cole na conversa para eu aplicar no site.</p>';
