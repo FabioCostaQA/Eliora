@@ -1,0 +1,75 @@
+// Formulario de contato: recebe nome, contato e mensagem e envia por e-mail para a Eliora.
+// Configure no Vercel (Settings > Environment Variables) UMA das opcoes:
+//   SMTP (Umbler): SMTP_USER = contato@eliorahub.space, SMTP_PASS = senha da caixa
+//                  (SMTP_HOST padrao smtp.umbler.com, SMTP_PORT padrao 587 com STARTTLS)
+//   Resend: RESEND_API_KEY (e MAIL_FROM com um dominio verificado no Resend)
+// Opcionais: CONTACT_TO (padrao contato@eliorahub.space), MAIL_FROM (padrao = SMTP_USER)
+const TO = process.env.CONTACT_TO || 'contato@eliorahub.space';
+const LIMITS = { name: 120, contact: 160, message: 4000 };
+const hits = new Map(); // limite simples por IP (por instancia)
+
+const clean = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').trim().slice(0, max);
+const oneLine = (v) => v.replace(/[\n\t]+/g, ' ');
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function limited(ip) {
+  const now = Date.now(), win = 10 * 60 * 1000;
+  const list = (hits.get(ip) || []).filter((t) => now - t < win);
+  list.push(now); hits.set(ip, list);
+  return list.length > 5;
+}
+
+async function sendResend({ from, subject, text, html, replyTo }) {
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from, to: [TO], subject, text, html, reply_to: replyTo || undefined })
+  });
+  if (!r.ok) throw new Error('resend ' + r.status + ' ' + (await r.text()).slice(0, 200));
+}
+
+async function sendSmtp({ from, subject, text, html, replyTo }) {
+  const nodemailer = require('nodemailer');
+  const port = Number(process.env.SMTP_PORT || 587);
+  const t = nodemailer.createTransport({
+    host: process.env.SMTP_HOST || 'smtp.umbler.com', port, secure: port === 465, requireTLS: port !== 465,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+  });
+  await t.sendMail({ from, to: TO, subject, text, html, replyTo: replyTo || undefined });
+}
+
+module.exports = async (req, res) => {
+  const wantsJson = /json/.test(req.headers['content-type'] || '') || /json/.test(req.headers.accept || '');
+  const reply = (code, ok, error) => {
+    if (wantsJson) return res.status(code).json(ok ? { ok: true } : { ok: false, error });
+    res.statusCode = 303; res.setHeader('Location', '/?contato=' + (ok ? 'ok' : 'erro') + '#contato'); res.end();
+  };
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ ok: false, error: 'method' }); }
+
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  if (clean(b.website, 200)) return reply(200, true); // honeypot: robo preencheu o campo escondido
+  const name = oneLine(clean(b.name, LIMITS.name));
+  const contact = oneLine(clean(b.contact, LIMITS.contact));
+  const message = clean(b.message, LIMITS.message);
+  if (!name || !contact || message.length < 5) return reply(400, false, 'fields');
+
+  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+  if (limited(ip)) return reply(429, false, 'rate');
+
+  const useResend = !!process.env.RESEND_API_KEY;
+  const useSmtp = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+  if (!useResend && !useSmtp) { console.error('contact: no mail provider configured'); return reply(503, false, 'config'); }
+
+  const isEmail = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contact);
+  const from = 'Site Eliora <' + (process.env.MAIL_FROM || process.env.SMTP_USER || 'onboarding@resend.dev') + '>';
+  const subject = 'Novo contato pelo site: ' + name;
+  const text = 'Nome: ' + name + '\nContato: ' + contact + '\n\n' + message + '\n\n-- enviado pelo formulario do site';
+  const html = '<p><b>Nome:</b> ' + esc(name) + '<br><b>Contato:</b> ' + esc(contact) + '</p><p style="white-space:pre-wrap">' + esc(message) + '</p><p style="color:#888">Enviado pelo formulário do site</p>';
+  try {
+    await (useResend ? sendResend : sendSmtp)({ from, subject, text, html, replyTo: isEmail ? contact : '' });
+    return reply(200, true);
+  } catch (e) {
+    console.error('contact: send failed', e && e.message);
+    return reply(502, false, 'send');
+  }
+};

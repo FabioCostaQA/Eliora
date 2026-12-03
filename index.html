@@ -349,6 +349,19 @@ main{position:relative}
 .mail{font-family:var(--mono);font-size:15px;color:var(--glow);text-decoration:none;border-bottom:1px solid rgba(var(--glow-rgb),.35);padding-bottom:2px;overflow-wrap:anywhere}
 .mail:hover{border-color:var(--glow)}
 .wa-ico{flex:none}
+.cform{display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;margin-top:8px;padding-top:28px;border-top:1px solid var(--line)}
+.cform-h{font-family:var(--display);font-weight:var(--head-w);font-size:20px;color:var(--text-primary)}
+.cform-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--text-secondary)}
+.cform input,.cform textarea{font:inherit;font-size:16px;color:var(--text-primary);background:rgba(var(--canvas-rgb),.72);border:1px solid var(--line-strong);border-radius:calc(12px*var(--rk));padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical}
+.cform input:focus,.cform textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.22)}
+.cform [aria-invalid="true"]{border-color:#E5484D}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cform-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.cform-status{font-size:13px;color:var(--text-secondary)}
+.cform-status.ok{color:var(--glow)}.cform-status.err{color:#FF8A8A}
+.cform button[disabled]{opacity:.6;cursor:wait;transform:none}
+@media (max-width:640px){.cform-row{grid-template-columns:1fr}}
 
 footer{padding:40px 0 48px;color:var(--text-dim);font-size:14px}
 .foot .logo-word{font-size:17px;color:var(--text-primary)}
@@ -732,6 +745,19 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <a class="mail" href="mailto:contato@eliorahub.space">contato@eliorahub.space</a>
 </div>
 <span class="mono part" style="color:var(--text-secondary)" data-i="contact.note">O WhatsApp abre com uma mensagem pronta. É só completar e enviar.</span>
+<form class="cform part" id="cform" action="/api/contact" method="post" novalidate>
+<span class="cform-h" data-i="form.title">Ou deixe uma mensagem aqui</span>
+<div class="cform-row">
+<label><span data-i="form.name">Seu nome</span><input name="name" autocomplete="name" maxlength="120" required></label>
+<label><span data-i="form.contact">E-mail ou WhatsApp</span><input name="contact" autocomplete="email" maxlength="160" required></label>
+</div>
+<label><span data-i="form.message">Sobre o que você quer conversar?</span><textarea name="message" rows="4" maxlength="4000" required></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<div class="cform-foot">
+<button class="btn btn-primary" type="submit" id="cform-btn"><span data-i="form.send">Enviar mensagem</span><span class="arrow" aria-hidden="true">→</span></button>
+<span class="cform-status mono" id="cform-status" role="status" aria-live="polite"></span>
+</div>
+</form>
 </div>
 </div>
 </section>
@@ -794,6 +820,7 @@ faq:{eyebrow:'Dúvidas',title:'Perguntas que sempre aparecem.',text:'Não achou 
 {q:'Quanto tempo leva um projeto?',a:'Depende do escopo. Após o diagnóstico, enviamos uma proposta com prazo e valor para cada etapa.'},
 {q:'E se eu já tiver um sistema funcionando?',a:'Melhor ainda. Partimos do que já existe, integramos por API e só trocamos o que realmente trava o seu dia a dia.'}]},
 contact:{eyebrow:'Fale com a gente',title:'Vamos conversar sobre o seu projeto?',text:'Conte o que você quer resolver. Respondemos com um primeiro caminho e uma estimativa de prazo.',button:'Chamar no WhatsApp',mailbutton:'Prefiro e-mail',subject:'Projeto com a Eliora',wa:'Olá, Eliora! Vim pelo site e quero conversar sobre um projeto: ',note:'O WhatsApp abre com uma mensagem pronta. É só completar e enviar.'},
+form:{title:'Ou deixe uma mensagem aqui',name:'Seu nome',contact:'E-mail ou WhatsApp',message:'Sobre o que você quer conversar?',send:'Enviar mensagem',sending:'Enviando…',ok:'Mensagem enviada. Respondemos em breve.',missing:'Preencha nome, contato e mensagem.',error:'Não foi possível enviar agora. Tente o WhatsApp ou o e-mail acima.'},
 footer:{rights:'© 2026 Eliora. Todos os direitos reservados.'}
 },
 en:{
@@ -833,6 +860,7 @@ faq:{eyebrow:'FAQ',title:'Questions we always get.',text:"Can't find yours? Writ
 {q:'How long does a project take?',a:'It depends on the scope. After discovery, we send a proposal with timeline and price for each stage.'},
 {q:'What if I already have a system running?',a:'Even better. We start from what exists, connect through APIs and only replace what truly slows your day down.'}]},
 contact:{eyebrow:'Talk to us',title:'Shall we talk about your project?',text:'Tell us what you want to solve. We reply with a first path forward and an estimated timeline.',button:'Message us on WhatsApp',mailbutton:'I prefer email',subject:'Project with Eliora',wa:'Hi, Eliora! I found you through your website and would like to talk about a project: ',note:'WhatsApp opens with a message ready to go. Just finish it and send.'},
+form:{title:'Or leave us a message here',name:'Your name',contact:'Email or WhatsApp',message:'What would you like to talk about?',send:'Send message',sending:'Sending…',ok:'Message sent. We will get back to you soon.',missing:'Please fill in your name, contact and message.',error:'We could not send it right now. Try WhatsApp or the email above.'},
 footer:{rights:'© 2026 Eliora. All rights reserved.'}
 }
 };
@@ -1240,6 +1268,29 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 function pinToFinalStates() { if (hold) hold.finish(); proc.style.setProperty('--pl', '1'); pSteps.forEach((s) => s.classList.add('on')); thread.style.setProperty('--tp', '1'); }
 function unpinFinalStates() { lastPl = -1; lastTp = -1; procStep(); threadStep(); }
 RM.addEventListener('change', (e) => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); applyHeroMode(); } });
+
+/* ================= formulário de contato ================= */
+(function contactForm() {
+  const f = $('#cform'); if (!f) return;
+  const st = $('#cform-status'), btn = $('#cform-btn');
+  const say = (key, cls) => { st.textContent = COPY[LANG].form[key]; st.className = 'cform-status mono ' + (cls || ''); };
+  const q = new URLSearchParams(location.search).get('contato');
+  if (q === 'ok') say('ok', 'ok'); else if (q === 'erro') say('error', 'err');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f).entries());
+    let bad = false;
+    ['name', 'contact', 'message'].forEach((k) => { const el = f.elements[k]; const v = (data[k] || '').trim(); const no = !v || (k === 'message' && v.length < 5); el.setAttribute('aria-invalid', no ? 'true' : 'false'); if (no) bad = true; });
+    if (bad) { say('missing', 'err'); return; }
+    btn.disabled = true; say('sending');
+    try {
+      const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { f.reset(); say('ok', 'ok'); } else say(j.error === 'fields' ? 'missing' : 'error', 'err');
+    } catch (err) { say('error', 'err'); }
+    btn.disabled = false;
+  });
+})();
 
 /* ================= início ================= */
 (function boot() {
