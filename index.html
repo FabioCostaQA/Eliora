@@ -990,8 +990,9 @@ const WARP = (function () {
       streak: Math.min(11, 7.5 * v + Math.min(2.5, vel * 3)),          /* rolagem rápida estica mais os riscos */
       rot: p * 1.35 + t * 0.012,
       dof: Math.max(1 - smoothstep(p, 0.02, 0.3), 0.75 * smoothstep(p, 0.88, 1)),
-      core: 0.1 + 0.32 * Math.min(1, v) + 1.25 * flash,
-      flash
+      core: 0.1 + 0.32 * Math.min(1, v) + 1.25 * flash + 0.32 * smoothstep(p, 0.86, 1),
+      flash,
+      arrive: smoothstep(p, 0.83, 0.985), logoA: smoothstep(p, 0.83, 0.9)
     };
   }
   /* centro da viagem: à direita no computador (o texto fica à esquerda), abaixo das legendas no celular em pé */
@@ -1001,7 +1002,9 @@ const WARP = (function () {
     const W = S.w, H = S.h, portrait = H > W * 1.05;
     const cx = portrait ? W * 0.5 : (W >= 860 ? W * 0.63 : W * 0.66);
     const cy = portrait ? H * 0.64 : H * 0.5;
-    return { cx: cx + ptrX * W * 0.03, cy: cy + ptrY * H * 0.03, F: Math.max(W, H) * 0.62, laneX: portrait ? 0 : W * 0.5, laneY: portrait ? H * 0.5 : 0, aspect: portrait ? 0.8 : Math.max(1, W / H) };
+    const rad = portrait ? Math.min(W * 0.34, H * 0.19) : Math.min(W * 0.17, H * 0.25), F = Math.max(W, H) * 0.62, zEnd = F / rad;
+    const logoZ = (k) => { const e = 1 - Math.pow(1 - k, 3); return lerp(DEPTH * 0.85, zEnd, e); };
+    return { logoZ, cx: cx + ptrX * W * 0.03, cy: cy + ptrY * H * 0.03, F, laneX: portrait ? 0 : W * 0.5, laneY: portrait ? H * 0.5 : 0, aspect: portrait ? 0.8 : Math.max(1, W / H) };
   }
   /* cores da paleta ativa */
   let C1 = [1, 0.84, 0.04], C2 = [1, 0.91, 0.52], BG = [0.04, 0.04, 0.04];
@@ -1026,20 +1029,41 @@ const WARP = (function () {
     }
     return P;
   }
+  /* o símbolo da Eliora em luz: arco externo, arco interno, núcleo e a linha de base (unidades: raio externo = 1) */
+  function makeLogo() {
+    const r = rng(23), pts = [], add = (x, y, sz, br) => pts.push([x, y, sz, br]);
+    const j = () => (r() - 0.5) * (r() < 0.8 ? 0.022 : 0.06);
+    for (let i = 0; i < 1500; i++) { const th = Math.PI * r(), rr = 1 + j(); add(Math.cos(th) * rr, -Math.sin(th) * rr, 0.007 + r() * 0.01, 0.6 + r() * 0.4); }
+    for (let i = 0; i < 850; i++) { const th = Math.PI * r(), rr = 0.533 + j(); add(Math.cos(th) * rr, -Math.sin(th) * rr, 0.007 + r() * 0.01, 0.6 + r() * 0.4); }
+    for (let i = 0; i < 260; i++) { const a = r() * 6.2832, rr = 0.1 * Math.sqrt(r()); add(Math.cos(a) * rr, Math.sin(a) * rr, 0.008 + r() * 0.012, 0.8 + r() * 0.2); }
+    for (let i = 0; i < 600; i++) add(-1 + 2 * r(), 0.467 + j() * 0.5, 0.006 + r() * 0.008, 0.35 + r() * 0.3);
+    for (let i = 0; i < 90; i++) { const a = r() * 6.2832, rr = 1.05 + r() * 0.5; add(Math.cos(a) * rr * 1.1, Math.sin(a) * rr * 0.75 - 0.2, 0.004 + r() * 0.006, 0.2 + r() * 0.3); }
+    const P = new Float32Array(pts.length * 8);
+    pts.forEach((q, i) => { const o = i * 8; P[o] = 0; P[o + 1] = q[0]; P[o + 2] = q[1] + 0.27; P[o + 3] = (r() - 0.5) * 0.04; P[o + 4] = q[2]; P[o + 5] = q[3]; P[o + 6] = Math.pow(r(), 2.2); P[o + 7] = r(); });
+    return P;
+  }
+  const LOGO = makeLogo(), LOGO_N = LOGO.length / 8;
+  let lbuf = null, libuf = null;
   let count = 0, lights = null, gl = null, c2d = null, prog = null, glowProg = null, buf = null, ibuf = null, tri = null, U = {}, G = {}, A = {}, lost = false;
   const VS = `
 attribute vec4 a_p;attribute vec4 a_m;attribute vec2 a_c;
 uniform vec2 u_res,u_ctr;uniform float u_F,u_cam,u_depth,u_form,u_streak,u_rot,u_time,u_dof,u_intro,u_dpr,u_aspect,u_laneX,u_laneY;
-uniform vec3 u_c1,u_c2;
+uniform vec3 u_c1,u_c2;uniform float u_logo,u_logoZ,u_logoA;
 varying vec2 v_l;varying float v_len,v_w,v_a;varying vec3 v_col;
 void main(){
-  float z=mod(a_p.w-u_cam,u_depth)+${NEAR.toFixed(2)};
+  float z;vec2 xy;
+  if(u_logo>0.5){
+    z=u_logoZ+a_p.w;
+    xy=a_p.yz+0.012*vec2(sin(u_time*0.9+a_m.w*30.0),cos(u_time*0.8+a_m.w*21.0));
+  }else{
+  z=mod(a_p.w-u_cam,u_depth)+${NEAR.toFixed(2)};
   float th=a_p.x+u_rot;
   float r=mix(a_p.z,a_p.y,u_form);
-  vec2 xy=vec2(cos(th),sin(th))*r;
+  xy=vec2(cos(th),sin(th))*r;
   float drift=1.0-u_form;
   xy+=drift*0.06*vec2(sin(u_time*0.31+a_m.w*6.3),cos(u_time*0.27+a_m.w*5.1));
   xy.x*=mix(u_aspect,1.0,u_form);
+  }
   vec2 h=u_ctr+xy*u_F/z;
   vec2 tl=u_ctr+xy*u_F/(z+u_streak);
   vec2 d=h-tl;float len=length(d);
@@ -1052,12 +1076,14 @@ void main(){
   float wmin=0.85*u_dpr;
   if(w<wmin){a*=w/wmin;w=wmin;}
   w=min(w,26.0*u_dpr);
-  a*=smoothstep(${NEAR.toFixed(2)},1.7,z)*(1.0-smoothstep(u_depth*0.5,u_depth,z));
+  if(u_logo>0.5)a*=u_logoA;
+  else a*=(1.0-0.6*u_logoA)*smoothstep(${NEAR.toFixed(2)},1.7,z)*(1.0-smoothstep(u_depth*0.5,u_depth,z));
   a*=0.7+0.3*sin(u_time*(0.7+a_m.w*2.2)+a_m.w*40.0);
   a*=clamp(u_intro*1.8-a_m.w*0.8,0.0,1.0);
   float lane=1.0;
-  if(u_laneX>0.0)lane=mix(0.42,1.0,smoothstep(u_laneX*0.2,u_laneX*1.05,h.x));
-  if(u_laneY>0.0)lane=mix(0.42,1.0,smoothstep(u_laneY*0.35,u_laneY*1.05,h.y));
+  if(u_logo>0.5)lane=1.0;
+  else if(u_laneX>0.0)lane=mix(0.42,1.0,smoothstep(u_laneX*0.2,u_laneX*1.05,h.x));
+  else if(u_laneY>0.0)lane=mix(0.42,1.0,smoothstep(u_laneY*0.35,u_laneY*1.05,h.y));
   a*=lane;
   a*=mix(1.0,0.5,clamp(u_streak/8.0,0.0,1.0));
   float hl=len*0.5;
@@ -1097,32 +1123,33 @@ void main(){
 }`;
   function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   function program(vs, fs) { const p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
-  function upload() {
-    const n = count, data = new Float32Array(n * 4 * 10), idx = new Uint16Array(n * 6), C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  function upload() { fill(buf, ibuf, lights, count); fill(lbuf, libuf, LOGO, LOGO_N); }
+  function fill(vb, ib, src, n) {
+    const data = new Float32Array(n * 4 * 10), idx = new Uint16Array(n * 6), C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     for (let i = 0; i < n; i++) {
       for (let k = 0; k < 4; k++) {
         const o = (i * 4 + k) * 10;
-        for (let j = 0; j < 8; j++) data[o + j] = lights[i * 8 + j];
+        for (let j = 0; j < 8; j++) data[o + j] = src[i * 8 + j];
         data[o + 8] = C[k][0]; data[o + 9] = C[k][1];
       }
       const v = i * 4, o = i * 6; idx[o] = v; idx[o + 1] = v + 1; idx[o + 2] = v + 2; idx[o + 3] = v; idx[o + 4] = v + 2; idx[o + 5] = v + 3;
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
   }
   function initGL() {
     prog = program(VS, FS); glowProg = program(GVS, GFS);
-    ['u_res', 'u_ctr', 'u_F', 'u_cam', 'u_depth', 'u_form', 'u_streak', 'u_rot', 'u_time', 'u_dof', 'u_intro', 'u_dpr', 'u_aspect', 'u_laneX', 'u_laneY', 'u_c1', 'u_c2'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    ['u_res', 'u_ctr', 'u_F', 'u_cam', 'u_depth', 'u_form', 'u_streak', 'u_rot', 'u_time', 'u_dof', 'u_intro', 'u_dpr', 'u_aspect', 'u_laneX', 'u_laneY', 'u_c1', 'u_c2', 'u_logo', 'u_logoZ', 'u_logoA'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     ['u_res', 'u_ctr', 'u_core', 'u_flash', 'u_R', 'u_c1', 'u_c2', 'u_bg'].forEach((k) => { G[k] = gl.getUniformLocation(glowProg, k); });
     A = { p: gl.getAttribLocation(prog, 'a_p'), m: gl.getAttribLocation(prog, 'a_m'), c: gl.getAttribLocation(prog, 'a_c'), q: gl.getAttribLocation(glowProg, 'a_q') };
-    buf = gl.createBuffer(); ibuf = gl.createBuffer(); tri = gl.createBuffer();
+    buf = gl.createBuffer(); ibuf = gl.createBuffer(); lbuf = gl.createBuffer(); libuf = gl.createBuffer(); tri = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     upload();
   }
   function setCount(lite) {
     const n = lite ? 2600 : 5600; if (n === count) return;
     count = n; lights = makeLights(n);
-    if (gl && !lost) upload();
+    if (gl && !lost && buf) fill(buf, ibuf, lights, count);
   }
   function init() {
     setCount(liteOn); readColors();
@@ -1147,17 +1174,28 @@ void main(){
     gl.disableVertexAttribArray(A.q);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
-    gl.enableVertexAttribArray(A.p); gl.vertexAttribPointer(A.p, 4, gl.FLOAT, false, 40, 0);
-    gl.enableVertexAttribArray(A.m); gl.vertexAttribPointer(A.m, 4, gl.FLOAT, false, 40, 16);
-    gl.enableVertexAttribArray(A.c); gl.vertexAttribPointer(A.c, 2, gl.FLOAT, false, 40, 32);
+    const bind = (vb, ib) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.enableVertexAttribArray(A.p); gl.vertexAttribPointer(A.p, 4, gl.FLOAT, false, 40, 0);
+      gl.enableVertexAttribArray(A.m); gl.vertexAttribPointer(A.m, 4, gl.FLOAT, false, 40, 16);
+      gl.enableVertexAttribArray(A.c); gl.vertexAttribPointer(A.c, 2, gl.FLOAT, false, 40, 32);
+    };
+    bind(buf, ibuf);
     gl.uniform2f(U.u_res, rw, rh); gl.uniform2f(U.u_ctr, L.cx * d, L.cy * d);
     gl.uniform1f(U.u_F, L.F * d); gl.uniform1f(U.u_cam, st.cam % DEPTH); gl.uniform1f(U.u_depth, DEPTH);
     gl.uniform1f(U.u_form, st.form); gl.uniform1f(U.u_streak, st.streak); gl.uniform1f(U.u_rot, st.rot);
     gl.uniform1f(U.u_time, t); gl.uniform1f(U.u_dof, st.dof); gl.uniform1f(U.u_intro, intro); gl.uniform1f(U.u_dpr, d);
     gl.uniform1f(U.u_aspect, L.aspect); gl.uniform1f(U.u_laneX, L.laneX * d); gl.uniform1f(U.u_laneY, L.laneY * d);
     gl.uniform3fv(U.u_c1, C1); gl.uniform3fv(U.u_c2, C2);
+    gl.uniform1f(U.u_logo, 0);
     gl.drawElements(gl.TRIANGLES, count * 6, gl.UNSIGNED_SHORT, 0);
+    if (st.logoA > 0.002) {
+      /* o planeta de chegada: o símbolo vem do fundo do túnel e para diante do visitante */
+      bind(lbuf, libuf);
+      gl.uniform1f(U.u_logo, 1); gl.uniform1f(U.u_logoZ, L.logoZ(st.arrive)); gl.uniform1f(U.u_logoA, st.logoA);
+      gl.uniform1f(U.u_streak, st.streak * 0.25); gl.uniform1f(U.u_dof, 0);
+      gl.drawElements(gl.TRIANGLES, LOGO_N * 6, gl.UNSIGNED_SHORT, 0);
+    }
     gl.disableVertexAttribArray(A.p); gl.disableVertexAttribArray(A.m); gl.disableVertexAttribArray(A.c);
   }
   /* reserva sem WebGL: as mesmas contas, desenhadas com linhas em canvas 2D, com menos luzes */
@@ -1182,6 +1220,10 @@ void main(){
       if (a < 0.02) continue;
       c.globalAlpha = Math.min(1, a); c.lineWidth = Math.max(1, Math.min(20, lights[o + 4] * L.F / z));
       c.beginPath(); c.moveTo(tx, ty); c.lineTo(hx + 0.01, hy); c.stroke();
+    }
+    if (st.logoA > 0.002) {
+      const z = L.logoZ(st.arrive), k = L.F / z; c.fillStyle = col;
+      for (let i = 0; i < LOGO_N; i++) { const o = i * 8, sz = Math.max(1, LOGO[o + 4] * k * 1.6); c.globalAlpha = Math.min(1, LOGO[o + 5] * st.logoA); c.fillRect(L.cx + LOGO[o + 1] * k - sz / 2, L.cy + LOGO[o + 2] * k - sz / 2, sz, sz); }
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
