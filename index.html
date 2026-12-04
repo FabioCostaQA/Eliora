@@ -992,7 +992,7 @@ const WARP = (function () {
       dof: Math.max(1 - smoothstep(p, 0.02, 0.3), 0.75 * smoothstep(p, 0.88, 1)),
       core: 0.1 + 0.32 * Math.min(1, v) + 1.25 * flash + 0.32 * smoothstep(p, 0.86, 1),
       flash,
-      arrive: smoothstep(p, 0.83, 0.985), logoA: smoothstep(p, 0.83, 0.9)
+      arrive: smoothstep(p, 0.85, 0.99), asm: smoothstep(p, 0.85, 0.985), logoA: smoothstep(p, 0.8, 0.86)
     };
   }
   /* centro da viagem: à direita no computador (o texto fica à esquerda), abaixo das legendas no celular em pé */
@@ -1003,7 +1003,7 @@ const WARP = (function () {
     const cx = portrait ? W * 0.5 : (W >= 860 ? W * 0.63 : W * 0.66);
     const cy = portrait ? H * 0.64 : H * 0.5;
     const rad = portrait ? Math.min(W * 0.34, H * 0.19) : Math.min(W * 0.17, H * 0.25), F = Math.max(W, H) * 0.62, zEnd = F / rad;
-    const logoZ = (k) => { const e = 1 - Math.pow(1 - k, 3); return lerp(DEPTH * 0.85, zEnd, e); };
+    const logoZ = (k) => { const e = 1 - Math.pow(1 - k, 3); return lerp(zEnd * 1.25, zEnd, e); };
     return { logoZ, cx: cx + ptrX * W * 0.03, cy: cy + ptrY * H * 0.03, F, laneX: portrait ? 0 : W * 0.5, laneY: portrait ? H * 0.5 : 0, aspect: portrait ? 0.8 : Math.max(1, W / H) };
   }
   /* cores da paleta ativa */
@@ -1039,7 +1039,7 @@ const WARP = (function () {
     for (let i = 0; i < 600; i++) add(-1 + 2 * r(), 0.467 + j() * 0.5, 0.006 + r() * 0.008, 0.35 + r() * 0.3);
     for (let i = 0; i < 90; i++) { const a = r() * 6.2832, rr = 1.05 + r() * 0.5; add(Math.cos(a) * rr * 1.1, Math.sin(a) * rr * 0.75 - 0.2, 0.004 + r() * 0.006, 0.2 + r() * 0.3); }
     const P = new Float32Array(pts.length * 8);
-    pts.forEach((q, i) => { const o = i * 8; P[o] = 0; P[o + 1] = q[0]; P[o + 2] = q[1] + 0.27; P[o + 3] = (r() - 0.5) * 0.04; P[o + 4] = q[2]; P[o + 5] = q[3]; P[o + 6] = Math.pow(r(), 2.2); P[o + 7] = r(); });
+    pts.forEach((q, i) => { const o = i * 8; P[o] = r() * 6.2832; P[o + 1] = q[0]; P[o + 2] = q[1] + 0.27; P[o + 3] = (r() - 0.5) * 0.04; P[o + 4] = q[2]; P[o + 5] = q[3]; P[o + 6] = Math.pow(r(), 2.2); P[o + 7] = r(); });
     return P;
   }
   const LOGO = makeLogo(), LOGO_N = LOGO.length / 8;
@@ -1048,13 +1048,25 @@ const WARP = (function () {
   const VS = `
 attribute vec4 a_p;attribute vec4 a_m;attribute vec2 a_c;
 uniform vec2 u_res,u_ctr;uniform float u_F,u_cam,u_depth,u_form,u_streak,u_rot,u_time,u_dof,u_intro,u_dpr,u_aspect,u_laneX,u_laneY;
-uniform vec3 u_c1,u_c2;uniform float u_logo,u_logoZ,u_logoA;
+uniform vec3 u_c1,u_c2;uniform float u_logo,u_logoZ,u_logoA,u_asm;
 varying vec2 v_l;varying float v_len,v_w,v_a;varying vec3 v_col;
 void main(){
-  float z;vec2 xy;
+  float z;vec2 xy;vec2 h;vec2 tl;
   if(u_logo>0.5){
-    z=u_logoZ+a_p.w;
-    xy=a_p.yz+0.012*vec2(sin(u_time*0.9+a_m.w*30.0),cos(u_time*0.8+a_m.w*21.0));
+    /* cada luz sai da parede do túnel e voa até o seu lugar no símbolo, em ondas */
+    float st=fract(a_m.w*7.31);
+    float k=clamp((u_asm-st*0.55)/0.45,0.0,1.0);
+    float e=1.0-pow(1.0-k,3.0);
+    float ep=1.0-pow(1.0-clamp(k-0.1,0.0,1.0),3.0);
+    vec2 s0=vec2(cos(a_p.x+u_rot),sin(a_p.x+u_rot))*(1.0+0.6*fract(a_m.w*3.7));
+    s0.x*=u_aspect*0.8+0.2;
+    float z0=1.4+20.0*fract(a_m.w*13.37);
+    vec2 sh=a_p.yz+0.01*vec2(sin(u_time*0.9+a_m.w*30.0),cos(u_time*0.8+a_m.w*21.0));
+    float zt=u_logoZ+a_p.w;
+    vec2 sw=vec2(-s0.y,s0.x)*0.35;
+    xy=mix(s0,sh,e)+sw*sin(3.1416*e);z=mix(z0,zt,e);
+    vec2 xp=mix(s0,sh,ep)+sw*sin(3.1416*ep);float zp=mix(z0,zt,ep);
+    h=u_ctr+xy*u_F/z;tl=u_ctr+xp*u_F/zp;
   }else{
   z=mod(a_p.w-u_cam,u_depth)+${NEAR.toFixed(2)};
   float th=a_p.x+u_rot;
@@ -1063,9 +1075,9 @@ void main(){
   float drift=1.0-u_form;
   xy+=drift*0.06*vec2(sin(u_time*0.31+a_m.w*6.3),cos(u_time*0.27+a_m.w*5.1));
   xy.x*=mix(u_aspect,1.0,u_form);
+  h=u_ctr+xy*u_F/z;
+  tl=u_ctr+xy*u_F/(z+u_streak);
   }
-  vec2 h=u_ctr+xy*u_F/z;
-  vec2 tl=u_ctr+xy*u_F/(z+u_streak);
   vec2 d=h-tl;float len=length(d);
   vec2 dir=len>0.001?d/len:vec2(1.0,0.0);
   vec2 nrm=vec2(-dir.y,dir.x);
@@ -1139,7 +1151,7 @@ void main(){
   }
   function initGL() {
     prog = program(VS, FS); glowProg = program(GVS, GFS);
-    ['u_res', 'u_ctr', 'u_F', 'u_cam', 'u_depth', 'u_form', 'u_streak', 'u_rot', 'u_time', 'u_dof', 'u_intro', 'u_dpr', 'u_aspect', 'u_laneX', 'u_laneY', 'u_c1', 'u_c2', 'u_logo', 'u_logoZ', 'u_logoA'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
+    ['u_res', 'u_ctr', 'u_F', 'u_cam', 'u_depth', 'u_form', 'u_streak', 'u_rot', 'u_time', 'u_dof', 'u_intro', 'u_dpr', 'u_aspect', 'u_laneX', 'u_laneY', 'u_c1', 'u_c2', 'u_logo', 'u_logoZ', 'u_logoA', 'u_asm'].forEach((k) => { U[k] = gl.getUniformLocation(prog, k); });
     ['u_res', 'u_ctr', 'u_core', 'u_flash', 'u_R', 'u_c1', 'u_c2', 'u_bg'].forEach((k) => { G[k] = gl.getUniformLocation(glowProg, k); });
     A = { p: gl.getAttribLocation(prog, 'a_p'), m: gl.getAttribLocation(prog, 'a_m'), c: gl.getAttribLocation(prog, 'a_c'), q: gl.getAttribLocation(glowProg, 'a_q') };
     buf = gl.createBuffer(); ibuf = gl.createBuffer(); lbuf = gl.createBuffer(); libuf = gl.createBuffer(); tri = gl.createBuffer();
@@ -1192,7 +1204,7 @@ void main(){
     if (st.logoA > 0.002) {
       /* o planeta de chegada: o símbolo vem do fundo do túnel e para diante do visitante */
       bind(lbuf, libuf);
-      gl.uniform1f(U.u_logo, 1); gl.uniform1f(U.u_logoZ, L.logoZ(st.arrive)); gl.uniform1f(U.u_logoA, st.logoA);
+      gl.uniform1f(U.u_logo, 1); gl.uniform1f(U.u_logoZ, L.logoZ(st.arrive)); gl.uniform1f(U.u_logoA, st.logoA); gl.uniform1f(U.u_asm, st.asm);
       gl.uniform1f(U.u_streak, st.streak * 0.25); gl.uniform1f(U.u_dof, 0);
       gl.drawElements(gl.TRIANGLES, LOGO_N * 6, gl.UNSIGNED_SHORT, 0);
     }
