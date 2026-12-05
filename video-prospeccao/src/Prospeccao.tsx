@@ -111,7 +111,7 @@ export const Prospeccao: React.FC<{ comAudio: boolean }> = ({ comAudio }) => {
           backgroundImage: `repeating-radial-gradient(circle at ${(frame * 37) % 100}% ${(frame * 53) % 100}%, #fff 0 ${u}px, transparent ${u}px ${3 * u}px)`,
         }}
       />
-      {comAudio && <Audio src={staticFile("trilha.wav")} />}
+      {comAudio && <Audio src={staticFile("musica.wav")} />}
     </AbsoluteFill>
   );
 };

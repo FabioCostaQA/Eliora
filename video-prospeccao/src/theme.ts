@@ -31,11 +31,13 @@ export const FPS = 30;
 
 // Linha do tempo (frames a 30 fps)
 export const T = {
-  hook: { from: 0, dur: 66 },
-  filme: { from: 66, dur: 72 },
-  cinema: { from: 138, dur: 204 },
-  servicos: { from: 342, dur: 210 },
-  marca: { from: 552, dur: 90 },
-  cta: { from: 642, dur: 105 },
+  // Sincronizado com a música do anúncio (29,2 s): a primeira pancada (4 s) cai no "FILME?"
+  // e a virada dos 13,5 s abre os outros serviços.
+  hook: { from: 0, dur: 106 },
+  filme: { from: 106, dur: 72 },
+  cinema: { from: 178, dur: 227 },
+  servicos: { from: 405, dur: 240 },
+  marca: { from: 645, dur: 90 },
+  cta: { from: 735, dur: 141 },
 };
-export const TOTAL = 747;
+export const TOTAL = 876;

@@ -1,8 +1,8 @@
-import { Easing, interpolate } from "remotion";
+import { Video } from "@remotion/media";
+import { Easing, Sequence, interpolate, staticFile } from "remotion";
 import { LightLogo } from "./LightLogo";
 import { LogoMark } from "./LogoMark";
 import { Tunnel } from "./Tunnel";
-import { mulberry32 } from "./random";
 import { C, GOLD_GRADIENT, body, display, mono, serif } from "./theme";
 
 // Sites de exemplo ORIGINAIS, desenhados em código para o vídeo.
@@ -92,167 +92,58 @@ const Hero: React.FC<{
   );
 };
 
-/** Cafeteria: xícara com vapor, grãos caindo em câmera lenta. */
-export const CafeSite: React.FC<{ frame: number }> = ({ frame }) => {
-  const rnd = mulberry32(21);
-  const beans = new Array(16).fill(0).map(() => ({
-    x: rnd() * SW,
-    y0: -80 - rnd() * 500,
-    v: 2.2 + rnd() * 2.4,
-    r: rnd() * 360,
-    vr: (rnd() - 0.5) * 6,
-    s: 0.6 + rnd() * 0.9,
-  }));
-  const push = interpolate(frame, [0, 80], [1.12, 1]);
-  return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        overflow: "hidden",
-        background: "radial-gradient(circle at 50% 45%, #6b3a1c 0%, #2a160b 45%, #0d0704 100%)",
-      }}
-    >
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${push})` }}>
-        {/* luz quente atrás da xícara */}
-        <div
-          style={{
-            position: "absolute",
-            left: SW / 2 - 170,
-            top: 230,
-            width: 340,
-            height: 340,
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(255,170,80,.45), rgba(255,140,60,0) 70%)",
-          }}
-        />
-        <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
-          {/* vapor */}
-          {[0, 1, 2].map((i) => {
-            const x = SW / 2 - 28 + i * 28;
-            const ph = frame / 9 + i * 2;
-            const d = `M${x} 330 C ${x + 18 * Math.sin(ph)} 300, ${x - 18 * Math.sin(ph + 1)} 270, ${x + 10 * Math.sin(ph + 2)} 235 S ${x - 12 * Math.sin(ph + 3)} 190, ${x} 160`;
-            return (
-              <path
-                key={i}
-                d={d}
-                stroke="rgba(255,240,220,.55)"
-                strokeWidth={9}
-                fill="none"
-                strokeLinecap="round"
-                style={{ filter: "blur(5px)" }}
-              />
-            );
-          })}
-          {/* pires e xícara */}
-          <ellipse cx={SW / 2} cy={452} rx={130} ry={22} fill="#e9ddd0" />
-          <ellipse cx={SW / 2} cy={447} rx={104} ry={14} fill="#cbbcab" />
-          <path
-            d={`M${SW / 2 - 82} 340 h164 c0 70 -30 104 -82 104 s-82 -34 -82 -104z`}
-            fill="#f4ece2"
-          />
-          <path
-            d={`M${SW / 2 + 80} 362 c40 -6 44 44 4 50`}
-            stroke="#f4ece2"
-            strokeWidth={13}
-            fill="none"
-          />
-          <ellipse cx={SW / 2} cy={340} rx={82} ry={14} fill="#3b1d0c" />
-          <ellipse cx={SW / 2 - 14} cy={338} rx={40} ry={5} fill="#a0623a" opacity={0.6} />
-          {/* grãos caindo */}
-          {beans.map((b, i) => {
-            const y = (b.y0 + frame * b.v * 3) % (SH + 200);
-            return (
-              <g key={i} transform={`translate(${b.x} ${y}) rotate(${b.r + frame * b.vr}) scale(${b.s})`}>
-                <ellipse rx={13} ry={18} fill="#5a2e14" />
-                <path d="M0 -15 C 6 -5, -6 5, 0 15" stroke="#2a1206" strokeWidth={3} fill="none" />
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-      <Nav name="GRÃO DOURADO" color="#FFE2BE" />
-      <Hero
-        frame={frame}
-        kicker="CAFÉS ESPECIAIS · DESDE 1998"
-        title="Cada xícara, um ritual."
-        cta="Conheça nossos grãos"
-        accent="#E8A35C"
-        top={540}
-        font={serif}
-      />
-    </div>
-  );
-};
+/** Fundo de vídeo fotorrealista (clipes gerados para o vídeo), com escurecimento para o texto. */
+const ClipBg: React.FC<{ src: string; shade: string; rate?: number }> = ({ src, shade, rate = 1.25 }) => (
+  <>
+    <Video
+      src={staticFile(src)}
+      muted
+      playbackRate={rate}
+      style={{ position: "absolute", inset: 0, width: SW, height: SH, objectFit: "cover" }}
+    />
+    <div style={{ position: "absolute", inset: 0, background: shade }} />
+  </>
+);
 
-/** Pousada: pôr do sol, mar em camadas com parallax. */
-export const PousadaSite: React.FC<{ frame: number }> = ({ frame }) => {
-  const sunY = interpolate(frame, [0, 80], [250, 330]);
-  const wave = (yBase: number, amp: number, len: number, speed: number, color: string) => {
-    let d = `M0 ${SH} L0 ${yBase}`;
-    for (let x = 0; x <= SW; x += 10) {
-      d += ` L${x} ${yBase + Math.sin(x / len + frame * speed) * amp}`;
-    }
-    d += ` L${SW} ${SH} Z`;
-    return <path d={d} fill={color} />;
-  };
-  return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        overflow: "hidden",
-        background: "linear-gradient(180deg, #1c1236 0%, #6b2c5a 32%, #f07a4a 55%, #ffc27a 64%)",
-      }}
-    >
-      <svg width={SW} height={SH} style={{ position: "absolute", inset: 0 }}>
-        <circle cx={SW / 2} cy={sunY} r={70} fill="#FFE1A6" style={{ filter: "blur(1px)" }} />
-        <circle cx={SW / 2} cy={sunY} r={120} fill="rgba(255,210,140,.25)" style={{ filter: "blur(18px)" }} />
-        {wave(352, 4, 30, 0.08, "#c75b52")}
-        {wave(372, 6, 40, -0.1, "#8a3a55")}
-        {wave(404, 8, 52, 0.12, "#4b2350")}
-        {wave(450, 10, 64, -0.14, "#271640")}
-        {/* reflexo do sol */}
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect
-            key={i}
-            x={SW / 2 - 50 + i * 4 + Math.sin(frame / 5 + i) * 10}
-            y={364 + i * 16}
-            width={100 - i * 16}
-            height={3}
-            rx={2}
-            fill="rgba(255,225,166,.7)"
-          />
-        ))}
-        {/* gaivotas */}
-        {[0, 1].map((i) => {
-          const x = 60 + i * 50 + frame * 1.6;
-          const y = 170 + i * 22;
-          const w = 8 + Math.sin(frame / 3 + i) * 4;
-          return (
-            <path
-              key={i}
-              d={`M${x - 12} ${y} q6 ${-w} 12 0 q6 ${-w} 12 0`}
-              stroke="#2a1530"
-              strokeWidth={2.2}
-              fill="none"
-            />
-          );
-        })}
-      </svg>
-      <Nav name="POUSADA MARÉ" color="#FFF1DE" />
-      <Hero
-        frame={frame}
-        kicker="ILHABELA · SP"
-        title="Onde o tempo desacelera."
-        cta="Reserve sua estadia"
-        accent="#FFC27A"
-        top={560}
-        font={serif}
-      />
-    </div>
-  );
-};
+/** Cafeteria: espresso em câmera lenta, título em serifa (estilo dos sites cinematográficos). */
+export const CafeSite: React.FC<{ frame: number }> = ({ frame }) => (
+  <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#0b0806" }}>
+    <ClipBg
+      src="clipes/cafe.mp4"
+      shade="linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 48%, rgba(8,5,3,.88) 82%)"
+    />
+    <Nav name="GRÃO DOURADO" color="#FFE2BE" />
+    <Hero
+      frame={frame}
+      kicker="CAFÉS ESPECIAIS · TORRA DA SEMANA"
+      title="A extração não mente."
+      cta="Conheça nossos grãos"
+      accent="#E8A35C"
+      top={590}
+      font={serif}
+    />
+  </div>
+);
+
+/** Pousada: drone no fim de tarde sobre a baía. */
+export const PousadaSite: React.FC<{ frame: number }> = ({ frame }) => (
+  <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#0a1418" }}>
+    <ClipBg
+      src="clipes/pousada.mp4"
+      shade="linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 50%, rgba(4,14,20,.85) 84%)"
+    />
+    <Nav name="POUSADA MARÉ" color="#FFF1DE" />
+    <Hero
+      frame={frame}
+      kicker="ILHABELA · SP"
+      title="Onde o tempo desacelera."
+      cta="Reserve sua estadia"
+      accent="#FFC27A"
+      top={590}
+      font={serif}
+    />
+  </div>
+);
 
 /** O próprio site da Eliora: túnel de luz até o símbolo. */
 export const ElioraSite: React.FC<{ frame: number }> = ({ frame }) => {
@@ -357,8 +248,8 @@ export const ElioraSite: React.FC<{ frame: number }> = ({ frame }) => {
 
 export const DEMOS = [
   { name: "Cafeteria", from: 0, C: CafeSite },
-  { name: "Pousada", from: 66, C: PousadaSite },
-  { name: "Eliora", from: 132, C: ElioraSite },
+  { name: "Pousada", from: 75, C: PousadaSite },
+  { name: "Eliora", from: 150, C: ElioraSite },
 ];
 
 /** Troca os sites dentro do celular com um "swipe" de 8 frames. */
@@ -383,7 +274,9 @@ export const PhoneReel: React.FC<{ frame: number }> = ({ frame }) => (
             zIndex: i,
           }}
         >
-          <Comp frame={local} />
+          <Sequence from={d.from - 8} layout="none">
+            <Comp frame={local} />
+          </Sequence>
         </div>
       );
     })}

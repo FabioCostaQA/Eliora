@@ -11,7 +11,7 @@ import { useLayout } from "../layout";
 import { C, body, display } from "../theme";
 import { Gold, Kicker, Slam, headline } from "../ui";
 
-export const CARD = 42; // frames por serviço
+export const CARD = 48; // frames por serviço
 
 type Svc = { tag: string; title: string[]; line: string; icon: React.ReactNode };
 

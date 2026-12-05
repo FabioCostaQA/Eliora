@@ -9,3 +9,7 @@ out
 # Skills do Remotion (reinstale com: npx skills add remotion-dev/skills -y)
 .agents
 .claude
+
+# Música do anúncio: arquivo do Fabio, não vai para o repositório público.
+# Coloque a faixa em public/musica.wav antes de renderizar.
+public/musica.wav

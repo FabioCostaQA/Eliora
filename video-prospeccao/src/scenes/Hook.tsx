@@ -8,21 +8,21 @@ export const Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { u, shape } = useLayout();
   const size = (shape === "wide" ? 150 : 138) * u;
-  const strike = interpolate(frame, [26, 34], [0, 1], {
+  const strike = interpolate(frame, [44, 52], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const dim = interpolate(frame, [34, 42], [1, 0.38], {
+  const dim = interpolate(frame, [52, 60], [1, 0.38], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const shake = frame >= 34 && frame < 42 ? Math.sin(frame * 9) * 10 * u : 0;
-  const out = interpolate(frame, [58, 66], [1, 0], {
+  const shake = frame >= 52 && frame < 60 ? Math.sin(frame * 9) * 10 * u : 0;
+  const out = interpolate(frame, [98, 106], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const zoom = interpolate(frame, [0, 66], [1, 1.08]);
-  const outZoom = interpolate(frame, [58, 66], [1, 1.5], {
+  const zoom = interpolate(frame, [0, 106], [1, 1.1]);
+  const outZoom = interpolate(frame, [98, 106], [1, 1.5], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -41,14 +41,14 @@ export const Hook: React.FC = () => {
           Ninguém
         </Slam>
         <br />
-        <Slam at={6}>lembra de</Slam>
+        <Slam at={10}>lembra de</Slam>
         <br />
-        <Slam at={12}>site</Slam>
+        <Slam at={20}>site</Slam>
         <br />
         <span style={{ position: "relative", display: "inline-block" }}>
           <Slam
-            at={18}
-            style={{ opacity: frame < 18 ? 0 : dim, translate: `${shake}px 0` }}
+            at={30}
+            style={{ opacity: frame < 30 ? 0 : dim, translate: `${shake}px 0` }}
           >
             comum.
           </Slam>

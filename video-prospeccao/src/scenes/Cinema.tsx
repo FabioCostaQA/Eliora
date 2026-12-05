@@ -91,8 +91,8 @@ export const Cinema: React.FC = () => {
     extrapolateRight: "clamp",
   });
   const phoneIn = spring({ frame: frame - 4, fps, config: { damping: 16, stiffness: 90 } });
-  const tilt = interpolate(frame, [0, 204], [-7, 4]);
-  const out = interpolate(frame, [196, 204], [1, 0], {
+  const tilt = interpolate(frame, [0, 227], [-7, 4]);
+  const out = interpolate(frame, [219, 227], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -110,7 +110,7 @@ export const Cinema: React.FC = () => {
   const textTop = wide ? 270 * u : vertical ? 215 * u : 180 * u;
   const textWidth = wide ? width * 0.55 : vertical ? width : width * 0.56;
 
-  const bottomIn = interpolate(frame, [130, 146], [0, 1], {
+  const bottomIn = interpolate(frame, [148, 164], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -229,7 +229,7 @@ export const Cinema: React.FC = () => {
               ...chipPos(i),
               opacity:
                 (frame >= at ? Math.min(1, s * 1.4) : 0) *
-                interpolate(frame, [124, 132], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+                interpolate(frame, [142, 150], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
               transform: `scale(${interpolate(s, [0, 1], [0.6, 1])})`,
               padding: `${18 * u}px ${28 * u}px`,
               borderRadius: 999,
