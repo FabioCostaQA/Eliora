@@ -990,7 +990,7 @@ const WARP = (function () {
       streak: Math.min(11, 7.5 * v + Math.min(2.5, vel * 3)),          /* rolagem rápida estica mais os riscos */
       rot: p * 1.35 + t * 0.012,
       dof: Math.max(1 - smoothstep(p, 0.02, 0.3), 0.75 * smoothstep(p, 0.88, 1)),
-      core: 0.1 + 0.32 * Math.min(1, v) + 1.25 * flash + 0.32 * smoothstep(p, 0.86, 1),
+      core: 0.1 + 0.32 * Math.min(1, v) + 1.25 * flash + (0.3 + 0.07 * Math.sin(t * 1.7)) * smoothstep(p, 0.86, 1),
       flash,
       arrive: smoothstep(p, 0.85, 0.99), asm: smoothstep(p, 0.85, 0.985), logoA: smoothstep(p, 0.8, 0.86)
     };
@@ -1031,15 +1031,17 @@ const WARP = (function () {
   }
   /* o símbolo da Eliora em luz: arco externo, arco interno, núcleo e a linha de base (unidades: raio externo = 1) */
   function makeLogo() {
-    const r = rng(23), pts = [], add = (x, y, sz, br) => pts.push([x, y, sz, br]);
+    const r = rng(23), pts = [], add = (x, y, sz, br, orb) => pts.push([x, y, sz, br, orb ? 1 : 0]);
     const j = () => (r() - 0.5) * (r() < 0.8 ? 0.022 : 0.06);
     for (let i = 0; i < 1500; i++) { const th = Math.PI * r(), rr = 1 + j(); add(Math.cos(th) * rr, -Math.sin(th) * rr, 0.007 + r() * 0.01, 0.6 + r() * 0.4); }
     for (let i = 0; i < 850; i++) { const th = Math.PI * r(), rr = 0.533 + j(); add(Math.cos(th) * rr, -Math.sin(th) * rr, 0.007 + r() * 0.01, 0.6 + r() * 0.4); }
     for (let i = 0; i < 260; i++) { const a = r() * 6.2832, rr = 0.1 * Math.sqrt(r()); add(Math.cos(a) * rr, Math.sin(a) * rr, 0.008 + r() * 0.012, 0.8 + r() * 0.2); }
     for (let i = 0; i < 600; i++) add(-1 + 2 * r(), 0.467 + j() * 0.5, 0.006 + r() * 0.008, 0.35 + r() * 0.3);
-    for (let i = 0; i < 90; i++) { const a = r() * 6.2832, rr = 1.05 + r() * 0.5; add(Math.cos(a) * rr * 1.1, Math.sin(a) * rr * 0.75 - 0.2, 0.004 + r() * 0.006, 0.2 + r() * 0.3); }
+    /* luzes em órbita: um anel inclinado, como o de um planeta, e poeira de luz mais solta em volta */
+    for (let i = 0; i < 640; i++) { const a = r() * 6.2832, rr = 1.28 + (r() - 0.5) * 0.12; add(Math.cos(a) * rr, Math.sin(a) * rr, 0.006 + r() * 0.009, 0.55 + r() * 0.45, 1); }
+    for (let i = 0; i < 160; i++) { const a = r() * 6.2832, rr = 1.45 + r() * 0.9; add(Math.cos(a) * rr, Math.sin(a) * rr * 1.6, 0.006 + r() * 0.012, 0.25 + r() * 0.45, 1); }
     const P = new Float32Array(pts.length * 8);
-    pts.forEach((q, i) => { const o = i * 8; P[o] = r() * 6.2832; P[o + 1] = q[0]; P[o + 2] = q[1] + 0.27; P[o + 3] = (r() - 0.5) * 0.04; P[o + 4] = q[2]; P[o + 5] = q[3]; P[o + 6] = Math.pow(r(), 2.2); P[o + 7] = r(); });
+    pts.forEach((q, i) => { const o = i * 8; P[o] = r() * 6.2832; P[o + 1] = q[0]; P[o + 2] = q[4] ? q[1] : q[1] + 0.27; P[o + 3] = (r() - 0.5) * 0.04; P[o + 4] = q[2]; P[o + 5] = q[3]; P[o + 6] = Math.pow(r(), 2.2) + 2 * q[4]; P[o + 7] = r(); });
     return P;
   }
   const LOGO = makeLogo(), LOGO_N = LOGO.length / 8;
@@ -1061,8 +1063,17 @@ void main(){
     vec2 s0=vec2(cos(a_p.x+u_rot),sin(a_p.x+u_rot))*(1.0+0.6*fract(a_m.w*3.7));
     s0.x*=u_aspect*0.8+0.2;
     float z0=1.4+20.0*fract(a_m.w*13.37);
+    float orb=step(1.5,a_m.z);
     vec2 sh=a_p.yz+0.01*vec2(sin(u_time*0.9+a_m.w*30.0),cos(u_time*0.8+a_m.w*21.0));
     float zt=u_logoZ+a_p.w;
+    if(orb>0.5){
+      float ang=atan(a_p.z,a_p.y)+u_time*(0.07+0.08*fract(a_m.w*5.1));
+      float rr=length(a_p.yz);
+      float ring=step(rr,1.4);
+      vec2 o=vec2(cos(ang),sin(ang))*rr;
+      sh=mix(vec2(o.x*1.12,o.y*0.42+0.05*sin(u_time*0.5+a_m.w*9.0)),vec2(o.x*1.25,o.y*0.62+0.04*sin(u_time*0.4+a_m.w*7.0)),1.0-ring)+vec2(0.0,0.1);
+      zt+=sin(ang)*0.9*u_logoZ*0.12;
+    }
     vec2 sw=vec2(-s0.y,s0.x)*0.35;
     xy=mix(s0,sh,e)+sw*sin(3.1416*e);z=mix(z0,zt,e);
     vec2 xp=mix(s0,sh,ep)+sw*sin(3.1416*ep);float zp=mix(z0,zt,ep);
@@ -1088,7 +1099,15 @@ void main(){
   float wmin=0.85*u_dpr;
   if(w<wmin){a*=w/wmin;w=wmin;}
   w=min(w,26.0*u_dpr);
-  if(u_logo>0.5)a*=u_logoA;
+  if(u_logo>0.5){
+    a*=u_logoA;
+    if(a_m.z<1.5){
+      /* um brilho percorre os arcos depois que o símbolo está montado */
+      float an=atan(-(a_p.z-0.27),a_p.y);
+      float sw=pow(0.5+0.5*sin(an*2.0-u_time*1.5),8.0);
+      a*=0.85+1.1*sw*smoothstep(0.85,1.0,u_asm);
+    }else a*=smoothstep(0.55,1.0,u_asm);
+  }
   else a*=(1.0-0.6*u_logoA)*smoothstep(${NEAR.toFixed(2)},1.7,z)*(1.0-smoothstep(u_depth*0.5,u_depth,z));
   a*=0.7+0.3*sin(u_time*(0.7+a_m.w*2.2)+a_m.w*40.0);
   a*=clamp(u_intro*1.8-a_m.w*0.8,0.0,1.0);
@@ -1101,7 +1120,7 @@ void main(){
   float hl=len*0.5;
   vec2 pos=(h+tl)*0.5+dir*a_c.x*(hl+w)+nrm*a_c.y*w;
   v_l=vec2(a_c.x*(hl+w),a_c.y*w);v_len=hl;v_w=w;v_a=a;
-  v_col=mix(u_c1,u_c2,a_m.z);
+  v_col=mix(u_c1,u_c2,clamp(a_m.z-2.0*step(1.5,a_m.z),0.0,1.0));
   vec2 cl=pos/u_res*2.0-1.0;
   gl_Position=vec4(cl.x,-cl.y,0.0,1.0);
 }`;
