@@ -1,6 +1,6 @@
 """Trilha synthwave / cyberpunk do vídeo, composta e sintetizada 100% em código.
 
-Sem samples: bateria, baixo, pads e arpejo são osciladores e ruído filtrados.
+Sem samples e sem bateria (pedido do Fabio): baixo, pads, arpejo e melodia são osciladores filtrados.
 120 bpm = 1 tempo a cada 15 frames (30 fps), então a música bate com os cortes.
 Efeitos sonoros (whoosh, impactos) ficam baixos, só para marcar as transições.
 
@@ -15,7 +15,7 @@ from scipy.signal import butter, sosfilt
 
 SR = 48000
 FPS = 30
-TOTAL_FRAMES = 810
+TOTAL_FRAMES = 747
 N = int(SR * TOTAL_FRAMES / FPS)
 BEAT = 15  # frames por tempo
 rng = np.random.default_rng(7)
@@ -220,8 +220,9 @@ BREAK = 552  # respiro na marca
 BACK = 642  # volta na chamada final
 END = TOTAL_FRAMES
 
-# Bateria
-for f in range(0, END, BEAT):
+# Bateria desligada: Fabio achou a batida estourada. Mude para True para voltar.
+DRUMS = False
+for f in (range(0, END, BEAT) if DRUMS else []):
     beat_in_bar = (f // BEAT) % 4
     if f < 66:  # gancho: só bumbo marcando, já com energia
         put("drums", kick(0.85), at(f))
@@ -244,7 +245,7 @@ for i, f in enumerate(np.arange(0, END, BEAT / 4)):
         continue
     root, _ = chord_at(f)
     octave = 1 if i % 2 else 0
-    put("bass", bass_note(hz(root + 12 * octave, 220) / 2, 0.11), at(f), 0.4)
+    put("bass", bass_note(hz(root + 12 * octave, 220) / 2, 0.11), at(f), 0.3)
 
 # Pads
 for b in range(0, END, BAR):
@@ -284,7 +285,7 @@ put_st("pad", l, r, at(BREAK), 0.06)
 
 # Sidechain: tudo que não é bateria "respira" no bumbo
 side = np.ones(N)
-duck = 1 - 0.55 * np.exp(-np.arange(int(0.22 * SR)) / SR * 14)
+duck = 1 - (0.55 if DRUMS else 0.12) * np.exp(-np.arange(int(0.22 * SR)) / SR * 14)
 for f in range(0, END, BEAT):
     if BREAK <= f < BACK:
         continue
@@ -307,17 +308,16 @@ for bus, (l, r) in music.items():
 
 # ---------------- efeitos sonoros sutis ----------------
 SFX = 0.18
-add(sub_hit(), 0, SFX * 1.6)  # pancada grave no frame 0
+add(sub_hit(), 0, SFX * 1.0)  # pancada grave no frame 0
 for f in (0, 6, 12, 18):
     add(blip(1320 if f < 18 else 990), at(f), SFX * 0.25)
 add(whoosh(0.45), at(60), SFX * 0.5)
-add(sub_hit(), at(80), SFX * 1.4)  # "FILME?"
+add(sub_hit(), at(80), SFX * 0.9)  # "FILME?"
 add(whoosh(1.1, True), at(DROP) - int(1.1 * SR), SFX * 0.6)  # subida para o drop
-add(sub_hit(), at(DROP), SFX * 1.3)
+add(sub_hit(), at(DROP), SFX * 0.8)
 for i in range(5):
     add(whoosh(0.35, False), at(342 + 42 * i) - int(0.1 * SR), SFX * 0.45, pan=0.3 if i % 2 else -0.3)
 add(whoosh(0.8, True), at(BACK) - int(0.8 * SR), SFX * 0.5)
-add(blip(880), at(664), SFX * 0.3)  # botão do WhatsApp
 
 # ---------------- master ----------------
 mix = np.stack([L, R], 1)
@@ -327,9 +327,7 @@ mix[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
 fo = int(1.5 * SR)
 mix[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
 peak = np.max(np.abs(mix))
-mix = mix / peak * 1.25
-mix = np.tanh(mix) / np.tanh(1.25)  # saturação leve, deixa "quente"
-mix *= 0.89
+mix = mix / peak * 0.85  # sem saturação: som limpo
 out = (mix * 32767).astype(np.int16)
 with wave.open(sys.argv[1], "wb") as w:
     w.setnchannels(2)

@@ -36,6 +36,6 @@ export const T = {
   cinema: { from: 138, dur: 204 },
   servicos: { from: 342, dur: 210 },
   marca: { from: 552, dur: 90 },
-  cta: { from: 642, dur: 168 },
+  cta: { from: 642, dur: 105 },
 };
-export const TOTAL = 810;
+export const TOTAL = 747;

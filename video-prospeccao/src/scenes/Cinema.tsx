@@ -75,7 +75,7 @@ const Phone: React.FC<{ scale: number; frame: number }> = ({ scale, frame }) => 
 
 const CHIPS = [
   "Animação que reage ao scroll",
-  "100% feito em código",
+  "Visual de cinema, sob medida",
   "Leve e rápido no celular",
   "SEO desde o primeiro dia",
 ];
