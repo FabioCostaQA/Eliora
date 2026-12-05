@@ -1,7 +1,7 @@
 # Vídeo de prospecção da Eliora
 
 Vídeo curto para redes sociais (27 s), feito 100% em código com [Remotion](https://www.remotion.dev).
-Fica separado do site: nada aqui é publicado no eliorahub.space (a pasta está no `.vercelignore`).
+Fica separado do site e não altera nenhum arquivo dele. O código fica guardado aqui; os vídeos são para baixar.
 
 ## Roteiro
 
@@ -28,7 +28,7 @@ para mostrar o estilo. Não são clientes.
 ```bash
 npm i
 npm run dev                         # Remotion Studio para editar
-python3 scripts/trilha.py public/trilha.wav   # gera a trilha sonora (numpy)
+python3 scripts/trilha.py public/trilha.wav   # gera a trilha synthwave (numpy + scipy)
 npx remotion render Vertical out/eliora-prospeccao-9x16.mp4 --crf=16
 npx remotion render Quadrado out/eliora-prospeccao-1x1.mp4 --crf=16
 npx remotion render Horizontal out/eliora-prospeccao-16x9.mp4 --crf=16
