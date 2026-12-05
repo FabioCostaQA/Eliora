@@ -1,6 +1,6 @@
 # Vídeo de prospecção da Eliora
 
-Vídeo curto para redes sociais (27 s), feito 100% em código com [Remotion](https://www.remotion.dev).
+Vídeo curto para redes sociais (25 s), feito 100% em código com [Remotion](https://www.remotion.dev).
 Fica separado do site e não altera nenhum arquivo dele. O código fica guardado aqui; os vídeos são para baixar.
 
 ## Roteiro
@@ -12,7 +12,7 @@ Fica separado do site e não altera nenhum arquivo dele. O código fica guardado
 | 4,6–11,4 s | Sites cinematográficos | Celular passando por 3 sites de exemplo: cafeteria, pousada e o site da Eliora |
 | 11,4–18,4 s | Outros serviços | Agentes de IA, SaaS, Software sob medida, Consultoria em IA, Transformação digital |
 | 18,4–21,4 s | Marca | As luzes formam o símbolo: Eliora, Tecnologia com Propósito |
-| 21,4–27 s | Chamada | WhatsApp +55 11 92575-7784 e eliorahub.space |
+| 21,4–24,9 s | Fechamento | "Seu site pode ser inesquecível." + logo (sem contato: o "Saiba mais" da rede faz esse papel) |
 
 A cafeteria "Grão Dourado" e a "Pousada Maré" são marcas fictícias desenhadas para o vídeo,
 para mostrar o estilo. Não são clientes.
