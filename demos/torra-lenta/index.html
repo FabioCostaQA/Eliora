@@ -41,7 +41,7 @@ em{font-style:italic;color:var(--brasa)}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
 
 /* carregamento */
-.loader{position:fixed;inset:0;z-index:80;background:var(--esp);display:grid;place-items:center;transition:clip-path 1.1s var(--soft),visibility 0s 1.1s;clip-path:inset(0 0 0 0)}
+.loader{position:fixed;inset:0;z-index:80;background:var(--esp);display:grid;place-items:center;transition:clip-path .8s var(--soft),visibility 0s .8s;clip-path:inset(0 0 0 0)}
 .loader.done{clip-path:inset(0 0 100% 0);visibility:hidden}
 .loader .box{display:grid;justify-items:center;gap:22px}
 .loader svg{width:84px;height:84px}
@@ -86,13 +86,13 @@ em{font-style:italic;color:var(--brasa)}
 
 /* palavras que sobem */
 .split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
-.split .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--out);transition-delay:calc(var(--i) * 55ms)}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform .8s var(--out);transition-delay:calc(var(--i) * 40ms)}
 .split.in .w>span{transform:none}
 .fade{opacity:0;transform:translateY(24px);transition:opacity 1s var(--out),transform 1s var(--out);transition-delay:var(--d,0s)}
 .fade.in{opacity:1;transform:none}
 
 /* 01 abertura */
-#abertura{height:420vh}
+#abertura{height:250vh}
 #abertura .panel{position:absolute;top:0;bottom:0;right:0;width:56%;-webkit-mask:linear-gradient(90deg,transparent 0,#000 34%);mask:linear-gradient(90deg,transparent 0,#000 34%)}
 #abertura .panel .seq{transform:scale(var(--zs,1));transform-origin:60% 40%}
 #abertura .glow{position:absolute;right:8%;top:30%;width:40vw;height:40vw;border-radius:50%;background:radial-gradient(circle,rgba(217,98,43,.22),transparent 65%);filter:blur(30px);pointer-events:none}
@@ -113,7 +113,7 @@ em{font-style:italic;color:var(--brasa)}
 .cover-fade{position:absolute;inset:0;background:var(--esp);opacity:0;pointer-events:none;z-index:5}
 
 /* 02 origem */
-#origem{height:460vh}
+#origem{height:270vh}
 #origem .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,8,.55),transparent 35%,transparent 55%,rgba(20,12,8,.85));z-index:2}
 .o-title{position:absolute;left:var(--pad);top:22vh;z-index:3;max-width:900px}
 .o-title h2{font-size:clamp(46px,7vw,112px);line-height:.95;margin-top:20px;text-shadow:0 4px 40px rgba(0,0,0,.35)}
@@ -124,7 +124,7 @@ em{font-style:italic;color:var(--brasa)}
 .stat>span{display:block;margin-top:10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#E9D7BA}
 
 /* 03 torra */
-#torra{height:460vh}
+#torra{height:270vh}
 #torra .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,transparent 30%,rgba(15,9,6,.75) 85%),linear-gradient(90deg,rgba(15,9,6,.88),transparent 55%);z-index:2}
 .t-copy{position:absolute;left:var(--pad);top:18vh;z-index:3;max-width:560px}
 .t-copy h2{font-size:clamp(44px,6vw,96px);line-height:.95;margin:20px 0 22px}
@@ -150,7 +150,7 @@ em{font-style:italic;color:var(--brasa)}
 .band .track span:after{content:"✦";font-style:normal;font-size:.5em}
 
 /* manifesto */
-#manifesto{height:260vh;background:var(--paper);color:var(--ink)}
+#manifesto{height:170vh;background:var(--paper);color:var(--ink)}
 #manifesto .stage{display:grid;place-items:center;padding:0 var(--pad)}
 .mani{font:360 clamp(32px,4.6vw,74px)/1.12 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.02em;max-width:1180px;text-align:center}
 .mani .mw{color:rgba(42,28,19,.14);transition:color .25s}
@@ -159,7 +159,7 @@ em{font-style:italic;color:var(--brasa)}
 .mani-sign{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink2)}
 
 /* cardápio */
-#cardapio{height:560vh;background:var(--linen);color:var(--ink)}
+#cardapio{height:340vh;background:var(--linen);color:var(--ink)}
 #cardapio .stage{background:var(--linen)}
 .cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .cam img{width:100%;height:100%;object-fit:cover}
@@ -194,7 +194,7 @@ em{font-style:italic;color:var(--brasa)}
 .cols li small{grid-column:1/-1;color:var(--ink2);font-size:14px}
 
 /* ritual */
-#ritual{height:440vh;background:var(--esp)}
+#ritual{height:260vh;background:var(--esp)}
 #ritual .stage{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 var(--pad);gap:5vw}
 .r-copy h2{font-size:clamp(42px,5.4vw,88px);line-height:.95;margin:18px 0 34px}
 .steps{list-style:none;display:grid;gap:4px;counter-reset:s}
@@ -784,7 +784,7 @@ function loop() {
     const near = y + innerHeight * 2.5 > s.top && y < s.top + s.len + innerHeight * 2;
     if (near && s.seq && !s.seq.started) s.seq.start();
     if (!near && s.sp >= 0) return;
-    const k = MOB ? .22 : .14;
+    const k = MOB ? .36 : .3;
     s.sp = s.sp < 0 || dirty ? raw : s.sp + (raw - s.sp) * k;
     if (Math.abs(raw - s.sp) > .0004) moving = true; else s.sp = raw;
     s.render(s.sp);
@@ -824,7 +824,7 @@ espSeq.start((f) => {
   const v = clamp(f / .2); ldFill.setAttribute('y', (70 - 44 * v).toFixed(1)); ldPct.textContent = String(Math.round(v * 100)).padStart(2, '0') + '%';
   if (v >= 1) setTimeout(finish, 250);
 });
-setTimeout(finish, 4500);
+setTimeout(finish, 3000);
 boot();
 document.fonts && document.fonts.ready.then(() => { measure(); kick(); });
 
