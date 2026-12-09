@@ -265,16 +265,6 @@ main{position:relative}
 .ent.done .part,.ent.done .part:nth-child(n){transition-delay:0s}
 @media (max-width:640px){.sec{padding:96px 0}}
 
-/* ================= letreiro: WEBSITES ✦ SAAS ================= */
-.mq{position:relative;overflow:hidden;padding:clamp(48px,8vw,110px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.mq-row{display:flex;align-items:center;gap:.32em;width:max-content;font-family:var(--display);font-weight:700;font-size:calc(var(--hs) * clamp(64px,13vw,210px));line-height:1;letter-spacing:-.055em;white-space:nowrap;will-change:transform}
-.mq-a{transform:translate3d(calc(-6% - var(--p,0) * 34%),0,0)}
-.mq-b{transform:translate3d(calc(-44% + var(--p,0) * 34%),0,0);margin-top:.04em}
-.mq-row i{font-style:normal;font-size:.38em;color:var(--accent);opacity:.85}
-.mq-a span{color:transparent;-webkit-text-stroke:1.2px rgba(var(--accent-rgb),.55);background:linear-gradient(100deg,transparent 0 42%,rgba(var(--glow-rgb),.95) 49%,var(--accent) 51%,transparent 58% 100%);background-size:320% 100%;background-position:calc(110% - var(--p,0) * 120%) 0;-webkit-background-clip:text;background-clip:text}
-.mq-b span{color:var(--text-primary)}
-.mq-b span:nth-of-type(even){color:transparent;-webkit-text-stroke:1.2px rgba(var(--line-rgb),.9)}
-
 /* ================= manifesto ================= */
 .mani .pin-stage{display:flex;align-items:center}
 .mani-glow{position:absolute;left:50%;top:55%;width:110vmax;height:110vmax;margin:-55vmax 0 0 -55vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(var(--accent-rgb),.17),rgba(var(--accent-rgb),.05) 30%,transparent 56%);transform:scale(calc(.15 + var(--p,0) * 1.05));opacity:calc(var(--p,0) * 1.6)}
@@ -817,19 +807,13 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 
 <main id="main" tabindex="-1">
 
-<!-- LETREIRO: websites e SaaS, em escala de cinema -->
-<div class="mq" id="ticker" data-scene="pass" aria-label="Websites e SaaS">
-<div class="mq-row mq-a" aria-hidden="true"><span>Websites</span><i>✦</i><span>SaaS</span><i>✦</i><span>Websites</span><i>✦</i><span>SaaS</span><i>✦</i><span>Websites</span><i>✦</i><span>SaaS</span><i>✦</i></div>
-<div class="mq-row mq-b" aria-hidden="true"><span>SaaS</span><i>✦</i><span>Websites</span><i>✦</i><span>SaaS</span><i>✦</i><span>Websites</span><i>✦</i><span>SaaS</span><i>✦</i><span>Websites</span><i>✦</i></div>
-</div>
-
 <!-- MANIFESTO: a frase se acende palavra por palavra -->
 <section class="pin mani" id="manifesto" data-scene="pin" aria-labelledby="h-mani">
 <div class="pin-stage">
 <div class="mani-glow" aria-hidden="true"></div>
 <div class="wrap">
-<span class="kicker mani-k" data-i="mani.eyebrow">Manifesto</span>
-<h2 class="mani-h" id="h-mani" data-words="mani.text">Não fazemos tudo. Fazemos duas coisas, e fazemos muito bem: websites que convertem e SaaS que escalam.</h2>
+<span class="kicker mani-k" data-i="mani.eyebrow">Nosso foco</span>
+<h2 class="mani-h" id="h-mani" data-words="mani.text">Duas especialidades, um só foco: websites que transformam visitas em clientes e SaaS que cresce com o seu negócio.</h2>
 </div>
 </div>
 </section>
@@ -1069,7 +1053,7 @@ beats:[
 {tag:'Protótipo',title:'A inteligência dá forma.',text:'Ideias viram telas e fluxos que você pode testar logo.'},
 {tag:'Implantação',title:'A estrutura sustenta.',text:'Sistemas integrados, seguros e prontos para o uso de todos os dias.'},
 {tag:'Evolução',title:'E o negócio evolui.',text:'Resultados medidos, ajustes contínuos e o próximo passo sempre à vista.'}],
-mani:{eyebrow:'Manifesto',text:'Não fazemos tudo. Fazemos duas coisas, e fazemos muito bem: *websites* que convertem e *SaaS* que escala.'},
+mani:{eyebrow:'Nosso foco',text:'Duas especialidades, um só foco: *websites* que transformam visitas em clientes e *SaaS* que cresce com o seu negócio.'},
 services:{eyebrow:'Serviços',title:'Websites e SaaS',list:[
 {tag:'Websites',title:'Sites que fazem o visitante agir.',text:'Institucionais, landing pages e sites cinematográficos como este. Estratégia, texto, design e código pensados para transformar visita em contato.',items:['Design exclusivo, nada de template','Rápido no celular e pronto para o Google','Animações e experiências que marcam','WhatsApp, formulários e métricas integrados']},
 {tag:'SaaS',title:'Produtos que crescem com seus clientes.',text:'Do protótipo ao produto em operação: tiramos a sua ideia de software do papel e seguimos evoluindo com ela.',items:['Contas, planos e cobrança recorrente','Painel administrativo e métricas de uso','Arquitetura segura, pronta para escalar','MVP enxuto para validar antes de investir alto']}]},
@@ -1108,7 +1092,7 @@ beats:[
 {tag:'Prototype',title:'Intelligence gives it shape.',text:'Ideas become screens and flows you can test right away.'},
 {tag:'Deployment',title:'Structure holds it up.',text:'Connected, secure systems, ready for everyday use.'},
 {tag:'Evolution',title:'And the business evolves.',text:'Measured results, steady adjustments and the next step always in sight.'}],
-mani:{eyebrow:'Manifesto',text:'We don’t do everything. We do two things, and we do them really well: *websites* that convert and *SaaS* that scales.'},
+mani:{eyebrow:'Our focus',text:'Two specialties, one focus: *websites* that turn visits into customers and *SaaS* that grows with your business.'},
 services:{eyebrow:'Services',title:'Websites and SaaS',list:[
 {tag:'Websites',title:'Sites that make visitors act.',text:'Company sites, landing pages and cinematic sites like this one. Strategy, copy, design and code built to turn visits into leads.',items:['Unique design, never a template','Fast on mobile and ready for Google','Animations and experiences people remember','WhatsApp, forms and analytics built in']},
 {tag:'SaaS',title:'Products that grow with your customers.',text:'From prototype to a live product: we take your software idea off the page and keep evolving it with you.',items:['Accounts, plans and recurring billing','Admin dashboard and usage metrics','Secure architecture, ready to scale','Lean MVP to validate before investing big']}]},
@@ -1648,8 +1632,6 @@ function initEntrances() {
     setTimeout(() => el.classList.add('done'), 1500);
   }), { rootMargin: '0px 0px -12% 0px' });
   els.forEach((e) => io.observe(e));
-  const tk = $('#ticker');
-  new IntersectionObserver((es) => tk.classList.toggle('run', es[0].isIntersecting && !RM.matches)).observe(tk);
 }
 const nav = $('#nav');
 let navSolid = null, lastY = scrollY, navHidden = false;
@@ -1777,6 +1759,8 @@ LANG_HOOKS.push(() => { $$('[data-words]').forEach((el) => { const v = getKey(CO
 
 /* portfólio: para acrescentar um projeto, adicione um item nesta lista.
    kind: 'website' ou 'saas'; origin: 'demo' ou 'client'; url vazio = "Em breve";
+   url: demo hospedada aqui mesmo = '/demos/<nome>/' (pasta demos/<nome>/index.html; depois rode node gen-security.js),
+        projeto de cliente = endereço completo (https://...);
    cover: caminho da imagem (ex.: 'assets/portfolio/meu-projeto.jpg'); vazio = capa desenhada em código. */
 const PORTFOLIO = [
   { kind: 'website', origin: 'demo', url: '', cover: '',
