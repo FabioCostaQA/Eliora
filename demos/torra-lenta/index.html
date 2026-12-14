@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torra Lenta | Café de origem (demo Eliora)</title>
+<meta name="description" content="Torra Lenta: café de origem da Mantiqueira, torrado em pequenos lotes. Site demonstrativo criado pela Eliora.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B120D">
+<meta property="og:title" content="Torra Lenta | demo cinematográfica da Eliora">
+<meta property="og:description" content="Um site de café com rolagem cinematográfica, criado pela Eliora.">
+<meta property="og:image" content="https://eliorahub.space/demos/torra-lenta/assets/img/capa.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='%231B120D'/><ellipse cx='20' cy='20' rx='9' ry='13' fill='%23D9622B' transform='rotate(25 20 20)'/><path d='M16 9c6 6-2 16 4 22' stroke='%231B120D' stroke-width='2.2' fill='none' transform='rotate(25 20 20)'/></svg>">
+<link rel="preload" href="/demos/torra-lenta/assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/demos/torra-lenta/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fraunces;src:url(/demos/torra-lenta/assets/fonts/fraunces.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Fraunces;font-style:italic;src:url(/demos/torra-lenta/assets/fonts/fraunces-italic.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(/demos/torra-lenta/assets/fonts/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --esp:#1B120D;--esp2:#24180F;--roast:#3A2418;--brasa:#D9622B;--brasa2:#F07C42;--paper:#EADCC3;--cream:#F3EAD9;--linen:#F1EBE0;--green:#7C8B5A;
+  --muted:#CDB79A;--muted2:#A8916F;--ink:#2A1C13;--ink2:#5A4636;
+  --serif:'Fraunces',Georgia,serif;--sans:'Inter',system-ui,sans-serif;
+  --out:cubic-bezier(.2,.7,.2,1);--soft:cubic-bezier(.45,0,.2,1);
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:auto}
+body{background:var(--esp);color:var(--cream);font:400 17px/1.55 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,canvas,svg{display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+em{font-style:italic;color:var(--brasa)}
+.serif{font-family:var(--serif);font-variation-settings:'opsz' 144;font-weight:380;letter-spacing:-.015em}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--brasa)}
+:focus-visible{outline:2px solid var(--brasa2);outline-offset:4px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* grão de filme */
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+
+/* carregamento */
+.loader{position:fixed;inset:0;z-index:80;background:var(--esp);display:grid;place-items:center;transition:clip-path .8s var(--soft),visibility 0s .8s;clip-path:inset(0 0 0 0)}
+.loader.done{clip-path:inset(0 0 100% 0);visibility:hidden}
+.loader .box{display:grid;justify-items:center;gap:22px}
+.loader svg{width:84px;height:84px}
+.loader .word{font:400 34px/1 var(--serif);letter-spacing:-.01em}
+.loader .pct{font:500 12px/1 var(--sans);letter-spacing:.3em;color:var(--muted2)}
+
+/* topo */
+.nav{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:22px var(--pad);transition:transform .5s var(--out),background .4s,padding .4s}
+.nav.solid{background:rgba(27,18,13,.94);padding-top:14px;padding-bottom:14px}
+.nav.hide{transform:translateY(-110%)}
+.logo{font:420 26px/1 var(--serif);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.logo i{font-style:italic;color:var(--brasa)}
+.logo svg{width:26px;height:26px}
+.nav ul{display:flex;gap:30px;list-style:none;font-size:14px;letter-spacing:.06em;color:#E3D4BC}
+.nav ul a{position:relative;padding:4px 0}
+.nav ul a:after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:var(--brasa);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--out)}
+.nav ul a:hover:after{transform:scaleX(1);transform-origin:left}
+.nav .right{display:flex;align-items:center;gap:14px}
+.lang{font:600 12px/1 var(--sans);letter-spacing:.14em;border:1px solid rgba(205,183,154,.35);border-radius:99px;padding:9px 12px;color:var(--muted)}
+.lang b{color:var(--cream)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--brasa);color:var(--esp);font-weight:600;font-size:15px;padding:16px 26px;border-radius:99px;transition:background .3s,transform .4s var(--out);will-change:transform}
+.btn:hover{background:var(--brasa2)}
+.btn.sm{padding:11px 18px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid rgba(205,183,154,.4)}
+.btn.ghost:hover{background:rgba(243,234,217,.08)}
+.btn.dark{background:var(--esp);color:var(--cream)}
+.btn.dark:hover{background:var(--roast)}
+
+/* capítulos */
+.chap{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:45;display:grid;gap:14px;list-style:none;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.chap a{display:flex;align-items:center;justify-content:flex-end;gap:10px;font:600 10px/1 var(--sans);letter-spacing:.2em;color:#fff;opacity:.5;transition:opacity .3s}
+.chap a span{opacity:0;transform:translateX(6px);transition:.35s var(--out)}
+.chap a i{width:18px;height:1px;background:#fff;transition:width .4s var(--out)}
+.chap a.on{opacity:1}.chap a.on i{width:34px}.chap a.on span,.chap a:hover span{opacity:1;transform:none}
+
+/* cenas presas */
+.pin{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.seq{position:absolute;inset:0;width:100%;height:100%;will-change:contents}
+.bars:before,.bars:after{content:"";position:absolute;left:0;right:0;height:11vh;background:#000;z-index:4;transform:scaleY(var(--bar,0));will-change:transform}
+.bars:before{top:0;transform-origin:top}.bars:after{bottom:0;transform-origin:bottom}
+
+/* palavras que sobem */
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.split .w>span{display:inline-block;transform:translateY(105%);transition:transform .8s var(--out);transition-delay:calc(var(--i) * 40ms)}
+.split.in .w>span{transform:none}
+.fade{opacity:0;transform:translateY(24px);transition:opacity 1s var(--out),transform 1s var(--out);transition-delay:var(--d,0s)}
+.fade.in{opacity:1;transform:none}
+
+/* camadas próprias para o que anima a cada quadro (só transform/opacity, sem repintar) */
+.beat,.o-title,.stat,.t-copy,.c-head,.card,.cam,.ring,.cover-fade,.band .track,.meter i{will-change:transform,opacity}
+
+/* 01 abertura */
+#abertura{height:250vh}
+#abertura .panel{position:absolute;top:0;bottom:0;right:0;width:56%;overflow:hidden}
+#abertura .panel:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--esp) 0,rgba(27,18,13,0) 34%)}
+#abertura .panel .seq{transform:scale(var(--zs,1));transform-origin:60% 40%}
+#abertura .glow{position:absolute;right:8%;top:30%;width:40vw;height:40vw;border-radius:50%;background:radial-gradient(circle,rgba(217,98,43,.22),transparent 65%);filter:blur(30px);pointer-events:none}
+.beat{position:absolute;left:var(--pad);bottom:clamp(90px,14vh,150px);width:min(720px,48vw);z-index:3}
+.beat h1,.beat h2{font-size:clamp(52px,7.4vw,118px);line-height:.94;margin:22px 0 0}
+.beat p.lede{font-size:clamp(17px,1.4vw,20px);color:var(--muted);max-width:30em;margin:28px 0 34px}
+.beat .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.b2,.b3{opacity:0;pointer-events:none}
+.big-num{font:300 clamp(120px,19vw,300px)/.8 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.04em;color:var(--cream)}
+.big-num small{font-size:.28em;letter-spacing:0;color:var(--brasa);font-style:italic;margin-left:.1em}
+.recipe{display:grid;grid-template-columns:repeat(3,auto);gap:10px 46px;margin-top:30px;justify-content:start}
+.recipe div{border-top:1px solid rgba(205,183,154,.3);padding-top:14px}
+.recipe b{display:block;font:400 clamp(34px,3.6vw,56px)/1 var(--serif);color:var(--cream)}
+.recipe span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2)}
+.hint{position:absolute;left:var(--pad);bottom:36px;font:600 11px/1 var(--sans);letter-spacing:.3em;color:var(--muted2);display:flex;align-items:center;gap:14px;z-index:3}
+.hint i{width:1px;height:38px;background:linear-gradient(var(--brasa),transparent);animation:drip 1.8s var(--soft) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.cover-fade{position:absolute;inset:0;background:var(--esp);opacity:0;pointer-events:none;z-index:5}
+
+/* 02 origem */
+#origem{height:270vh}
+#origem .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,8,.55),transparent 35%,transparent 55%,rgba(20,12,8,.85));z-index:2}
+.o-title{position:absolute;left:var(--pad);top:22vh;z-index:3;max-width:900px}
+.o-title h2{font-size:clamp(46px,7vw,112px);line-height:.95;margin-top:20px}
+.coord{position:absolute;right:var(--pad);top:24vh;z-index:3;font:500 12px/1.9 var(--sans);letter-spacing:.24em;color:#F7E6CC;text-align:right;text-transform:uppercase}
+.stats{position:absolute;left:var(--pad);right:var(--pad);bottom:9vh;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.stat{border-top:1px solid rgba(243,234,217,.35);padding-top:18px;opacity:0;transform:translateY(30px)}
+.stat b{display:block;font:350 clamp(36px,4.2vw,68px)/1 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.02em}
+.stat>span{display:block;margin-top:10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#E9D7BA}
+
+/* 03 torra */
+#torra{height:270vh}
+#torra .shade{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,transparent 30%,rgba(15,9,6,.75) 85%),linear-gradient(90deg,rgba(15,9,6,.88),transparent 55%);z-index:2}
+.t-copy{position:absolute;left:var(--pad);top:18vh;z-index:3;max-width:560px}
+.t-copy h2{font-size:clamp(44px,6vw,96px);line-height:.95;margin:20px 0 22px}
+.t-copy p{color:var(--muted);max-width:28em}
+.hud{position:absolute;left:var(--pad);bottom:8vh;z-index:3;width:min(560px,calc(100% - 2*var(--pad)))}
+.hud .row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.temp{font:300 clamp(80px,10vw,150px)/.8 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.04em}
+.temp sup{font-size:.3em;vertical-align:top;margin-left:4px;color:var(--brasa);font-style:italic}
+.hud .side{text-align:right;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);line-height:2}
+.hud .side b{display:block;font:500 22px/1.2 var(--sans);letter-spacing:.06em;color:var(--cream)}
+.meter{position:relative;height:8px;border-radius:99px;margin:26px 0 12px;background:linear-gradient(90deg,#8a9a5e,#c8b06a 30%,#b9803f 55%,#8a4f28 78%,#3e2210)}
+.meter i{position:absolute;top:50%;left:calc(var(--m,0) * 100%);width:22px;height:22px;border-radius:50%;background:var(--cream);transform:translate(-50%,-50%);box-shadow:0 0 0 6px rgba(217,98,43,.35),0 0 30px rgba(217,98,43,.8)}
+.stages{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted2)}
+.stages span.on{color:var(--cream)}
+.bean{position:absolute;right:calc(var(--pad) + 30px);bottom:8vh;z-index:3;width:clamp(90px,11vw,160px)}
+.bean:before{content:"";position:absolute;left:10%;right:10%;bottom:-14%;height:18%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%)}
+.bean svg{position:relative;width:100%;height:auto;transform:rotate(calc(var(--r,0) * 1deg));will-change:transform}
+.crack{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 70% 55%,rgba(255,170,90,.32),transparent 55%);opacity:0;will-change:opacity}
+
+/* faixa */
+.band{background:var(--brasa);color:var(--esp);overflow:hidden;padding:22px 0;position:relative;z-index:2}
+.band .track{display:flex;gap:46px;white-space:nowrap;font:400 clamp(30px,4vw,56px)/1 var(--serif);font-style:italic;will-change:transform}
+.band .track span{display:flex;align-items:center;gap:46px}
+.band .track span:after{content:"✦";font-style:normal;font-size:.5em}
+
+/* manifesto */
+#manifesto{height:170vh;background:var(--paper);color:var(--ink)}
+#manifesto .stage{display:grid;place-items:center;padding:0 var(--pad)}
+.mani{font:360 clamp(32px,4.6vw,74px)/1.12 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.02em;max-width:1180px;text-align:center}
+.mani .mw{color:rgba(42,28,19,.14);transition:color .25s}
+.mani .mw.lit{color:var(--ink)}
+.mani .mw.lit.hl{color:var(--brasa);font-style:italic}
+.mani-sign{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink2)}
+
+/* cardápio */
+#cardapio{height:340vh;background:var(--linen);color:var(--ink)}
+#cardapio .stage{background:var(--linen)}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.cam img{width:100%;height:100%;object-fit:cover}
+.c-head{position:absolute;left:var(--pad);top:15vh;z-index:3;max-width:560px;padding:26px 30px;border-radius:22px;background:rgba(241,235,224,.94)}
+.c-head h2{font-size:clamp(40px,5vw,80px);line-height:.95;margin-top:16px;color:var(--ink)}
+.card{position:absolute;right:var(--pad);top:50%;width:min(440px,34vw);height:400px;margin-top:-200px;z-index:3;background:#F3EAD9;border-radius:26px;box-shadow:0 30px 80px rgba(42,28,19,.25);transition:opacity .5s}
+.card .it{position:absolute;left:38px;right:38px;top:40px;transform:translateY(16px);opacity:0;transition:opacity .6s var(--out),transform .8s var(--out);pointer-events:none}
+.card .it.on{opacity:1;transform:none;pointer-events:auto}
+.card .n{font:600 12px/1 var(--sans);letter-spacing:.3em;color:var(--brasa)}
+.card h3{font:380 clamp(40px,4vw,64px)/1 var(--serif);font-variation-settings:'opsz' 144;letter-spacing:-.02em;margin:16px 0 14px;color:var(--ink)}
+.card p{color:var(--ink2);font-size:16px}
+.card .price{display:flex;align-items:baseline;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(42,28,19,.2)}
+.card .price b{font:400 34px/1 var(--serif);color:var(--ink)}
+.card .price span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2)}
+.dots{position:absolute;right:var(--pad);bottom:8vh;display:flex;gap:8px;z-index:3}
+.dots i{width:26px;height:2px;background:rgba(42,28,19,.2);overflow:hidden;position:relative}
+.dots i:after{content:"";position:absolute;inset:0;background:var(--brasa);transform:scaleX(var(--f,0));transform-origin:left}
+.ring{position:absolute;z-index:2;width:120px;height:120px;margin:-60px 0 0 -60px;border:1.5px solid rgba(243,234,217,.95);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s;box-shadow:0 0 0 1px rgba(42,28,19,.15)}
+.ring:after{content:"";position:absolute;inset:-14px;border:1px dashed rgba(243,234,217,.6);border-radius:50%;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* menu completo */
+.menu{background:var(--linen);color:var(--ink);padding:16vh var(--pad) 14vh}
+.menu .head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:8vh}
+.menu .head h2{font-size:clamp(40px,5vw,80px);line-height:.95;color:var(--ink)}
+.menu .head p{color:var(--ink2);max-width:26em}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.cols h3{font:600 12px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--brasa);padding-bottom:18px;border-bottom:1px solid rgba(42,28,19,.25)}
+.cols li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:20px 0;border-bottom:1px solid rgba(42,28,19,.12)}
+.cols li b{font:420 22px/1.2 var(--serif);color:var(--ink)}
+.cols li span{font:500 16px/1.4 var(--sans);color:var(--ink)}
+.cols li small{grid-column:1/-1;color:var(--ink2);font-size:14px}
+
+/* ritual */
+#ritual{height:260vh;background:var(--esp)}
+#ritual .stage{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0 var(--pad);gap:5vw}
+.r-copy h2{font-size:clamp(42px,5.4vw,88px);line-height:.95;margin:18px 0 34px}
+.steps{list-style:none;display:grid;gap:4px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding:14px 0;border-top:1px solid rgba(205,183,154,.16);color:var(--muted2);transition:color .4s}
+.steps li:before{counter-increment:s;content:"0" counter(s);font:600 12px/1.9 var(--sans);letter-spacing:.2em;color:inherit}
+.steps li b{font:420 24px/1.2 var(--serif);color:inherit}
+.steps li small{grid-column:2;font-size:14px;max-height:0;overflow:hidden;opacity:0;transition:max-height .6s var(--out),opacity .6s}
+.steps li.on{color:var(--cream)}.steps li.on:before{color:var(--brasa)}
+.steps li.on small{max-height:60px;opacity:1;color:var(--muted)}
+.r-art{position:relative;display:grid;place-items:center;height:100%}
+.r-art svg{width:min(460px,38vw);height:auto;overflow:visible}
+.timer{position:absolute;bottom:10vh;right:0;text-align:right;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted2)}
+.timer b{display:block;font:300 clamp(54px,6vw,92px)/1 var(--serif);letter-spacing:-.03em;color:var(--cream);font-variant-numeric:tabular-nums}
+.drop{animation:fall .9s cubic-bezier(.5,0,1,1) infinite;opacity:0}
+.drop.d2{animation-delay:.3s}.drop.d3{animation-delay:.6s}
+.dripping .drop{opacity:1}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(62px);opacity:0}}
+.steam path{stroke-dasharray:60;animation:steam 3.2s ease-in-out infinite;opacity:0}
+.steam path:nth-child(2){animation-delay:1s}.steam path:nth-child(3){animation-delay:2s}
+@keyframes steam{0%{stroke-dashoffset:60;opacity:0;transform:translateY(10px)}40%{opacity:.7}100%{stroke-dashoffset:-60;opacity:0;transform:translateY(-24px)}}
+
+/* visite */
+#visite{position:relative;min-height:100vh;overflow:hidden;display:grid;align-items:center;padding:16vh var(--pad)}
+#visite .bg{position:absolute;inset:-8% 0;background:#2a1b12;z-index:0}
+#visite .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.2);will-change:transform}
+#visite .bg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,18,13,.15),rgba(27,18,13,.55) 70%)}
+.rays{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,200,130,0) 0 80px,rgba(255,200,130,.06) 80px 120px,rgba(255,200,130,0) 120px 220px);animation:rays 9s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes rays{from{opacity:.4;transform:translateX(-2%)}to{opacity:1;transform:translateX(2%)}}
+.v-card{position:relative;z-index:2;justify-self:end;width:min(520px,100%);background:var(--cream);color:var(--ink);border-radius:26px;padding:clamp(28px,4vw,48px);box-shadow:0 40px 100px rgba(0,0,0,.45)}
+.v-card h2{font-size:clamp(40px,4.6vw,70px);line-height:.95;margin:16px 0 26px;color:var(--ink)}
+.v-card dl{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;font-size:15px;margin-bottom:30px}
+.v-card dt{font:600 11px/1.9 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--brasa)}
+.v-card dd{color:var(--ink)}
+.v-card .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.v-card .btn.ghost{color:var(--ink);border-color:rgba(42,28,19,.3)}
+.v-card .btn.ghost:hover{background:rgba(42,28,19,.06)}
+.toast{position:fixed;left:50%;bottom:28px;z-index:70;visibility:hidden;transform:translate(-50%,calc(100% + 60px));background:var(--cream);color:var(--ink);padding:14px 22px;border-radius:99px;font-size:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);transition:transform .5s var(--out)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+
+/* rodapé */
+footer{background:#120B07;padding:12vh var(--pad) 40px;position:relative;z-index:2}
+.f-top{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;padding-bottom:10vh;border-bottom:1px solid rgba(205,183,154,.15)}
+.f-top h2{font-size:clamp(44px,7vw,120px);line-height:.92}
+.eliora{display:flex;align-items:center;gap:16px;border:1px solid rgba(205,183,154,.25);border-radius:20px;padding:20px 22px;max-width:440px;transition:border-color .3s,background .3s}
+.eliora:hover{border-color:var(--brasa);background:rgba(217,98,43,.06)}
+.eliora svg{width:44px;height:44px;flex:none;color:#FFB547}
+.eliora small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px}
+.eliora b{font-weight:500}
+.f-bot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:28px;font-size:13px;color:var(--muted2)}
+
+/* cursor */
+.cursor{position:fixed;left:0;top:0;transform:translate3d(-100px,-100px,0);z-index:70;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--brasa);pointer-events:none;transition:width .3s,height .3s,margin .3s,background .3s;mix-blend-mode:normal;opacity:0}
+.cursor.big{width:54px;height:54px;margin:-27px 0 0 -27px;background:rgba(217,98,43,.25)}
+@media (hover:hover) and (pointer:fine){.cursor{opacity:1}}
+
+/* celular */
+@media (max-width:900px){
+  .nav ul,.chap{display:none}
+  .nav{padding:14px 16px}
+  .nav .btn.sm{display:none}
+  .logo{white-space:nowrap}
+  .logo{font-size:22px}
+  #abertura .panel{width:100%}
+  #abertura .panel:after{background:linear-gradient(180deg,rgba(27,18,13,0) 28%,rgba(27,18,13,.6) 58%,var(--esp) 84%)}
+  #abertura .glow{display:none}
+  .beat{left:20px;right:20px;width:auto;bottom:80px}
+  .beat h1,.beat h2{font-size:clamp(44px,12.5vw,70px)}
+  .beat p.lede{font-size:16px;margin:18px 0 24px}
+  .recipe{gap:10px 22px}
+  .hint{bottom:26px;left:20px}
+  .o-title{top:16vh;right:20px}
+  .coord{display:none}
+  .stats{grid-template-columns:1fr 1fr;gap:18px;bottom:6vh}
+  .stat b{font-size:34px}.stat>span{font-size:11px}
+  .t-copy{top:14vh;right:20px}
+  .t-copy p{font-size:15px}
+  #torra .shade{background:linear-gradient(180deg,rgba(15,9,6,.92) 10%,rgba(15,9,6,.7) 42%,transparent 58%,rgba(15,9,6,.92) 80%)}
+  .bean{right:20px;bottom:calc(8vh + 150px);width:72px}
+  .c-head{top:11vh;left:16px;right:16px;padding:18px 20px}
+  .card{left:20px;right:20px;top:auto;bottom:6vh;width:auto;margin:0;height:210px;border-radius:20px}
+  .card .it{left:22px;right:22px;top:24px;transform:translateY(12px)}
+  .card .it.on{transform:none}
+  .card h3{font-size:32px;margin:10px 0 8px}
+  .card p{font-size:14px}
+  .card .price{margin-top:12px;padding-top:12px}
+  .card .price b{font-size:24px}
+  .dots{display:none}
+  .cols{grid-template-columns:1fr;gap:40px}
+  #ritual .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:12vh 20px 4vh;gap:10px;align-items:start}
+  .r-copy h2{font-size:40px;margin:12px 0 14px}
+  .steps li{padding:9px 0}.steps li b{font-size:19px}
+  .steps li small{display:none}
+  .r-art svg{width:min(260px,62vw)}
+  .timer{bottom:auto;top:0;left:0;right:auto;text-align:left}
+  .timer b{font-size:44px}
+  #visite{padding:12vh 20px}
+  .v-card{justify-self:stretch}
+}
+@media (max-width:420px){.recipe{grid-template-columns:repeat(3,auto);gap:8px 16px}.recipe b{font-size:30px}}
+
+/* menos movimento: nada preso, nada rolando sozinho */
+@media (prefers-reduced-motion:reduce){
+  .grain,.rays,.hint i,.ring:after,.band .track{animation:none!important}
+  .split .w>span,.fade{transition:none!important;transform:none!important;opacity:1!important}
+}
+.rm .pin{height:auto!important}
+.rm .stage{position:relative;height:100vh;height:100svh}
+.rm #manifesto .stage{height:auto;padding:16vh var(--pad)}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
+
+<div class="loader" aria-hidden="true">
+  <div class="box">
+    <svg viewBox="0 0 84 84" fill="none"><defs><clipPath id="cup"><path d="M16 28h44v22a18 18 0 0 1-18 18h-8a18 18 0 0 1-18-18z"/></clipPath></defs>
+      <rect id="ld-fill" x="10" y="70" width="60" height="44" fill="#D9622B" clip-path="url(#cup)"/>
+      <path d="M16 28h44v22a18 18 0 0 1-18 18h-8a18 18 0 0 1-18-18z" stroke="#F3EAD9" stroke-width="2"/>
+      <path d="M60 34h4a8 8 0 0 1 0 16h-5" stroke="#F3EAD9" stroke-width="2"/>
+      <path d="M30 20c-3-4 3-6 0-10M40 20c-3-4 3-6 0-10M50 20c-3-4 3-6 0-10" stroke="#A8916F" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <div class="word">Torra <em>Lenta</em></div>
+    <div class="pct" id="ld-pct">00%</div>
+  </div>
+</div>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#abertura" aria-label="Torra Lenta, início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="20" rx="10" ry="15" fill="#D9622B" transform="rotate(25 20 20)"/><path d="M15.5 7c7 7-3 19 4.5 26" stroke="#1B120D" stroke-width="2.4" fill="none" transform="rotate(25 20 20)"/></svg>
+    <span>Torra <i>Lenta</i></span>
+  </a>
+  <ul>
+    <li><a href="#origem" data-i18n="nav1">Origem</a></li>
+    <li><a href="#torra" data-i18n="nav2">Torra</a></li>
+    <li><a href="#cardapio" data-i18n="nav3">Cardápio</a></li>
+    <li><a href="#ritual" data-i18n="nav4">Ritual</a></li>
+    <li><a href="#visite" data-i18n="nav5">Visite</a></li>
+  </ul>
+  <div class="right">
+    <button class="lang" id="lang" type="button" aria-label="Mudar idioma / Change language"><b>PT</b> / EN</button>
+    <a class="btn sm" href="#visite" data-i18n="navcta">Reservar mesa</a>
+  </div>
+</header>
+
+<ol class="chap" aria-label="Capítulos">
+  <li><a href="#abertura"><span data-i18n="ch1">Espresso</span><i></i></a></li>
+  <li><a href="#origem"><span data-i18n="ch2">Origem</span><i></i></a></li>
+  <li><a href="#torra"><span data-i18n="ch3">Torra</span><i></i></a></li>
+  <li><a href="#cardapio"><span data-i18n="ch4">Cardápio</span><i></i></a></li>
+  <li><a href="#ritual"><span data-i18n="ch5">Ritual</span><i></i></a></li>
+  <li><a href="#visite"><span data-i18n="ch6">Visite</span><i></i></a></li>
+</ol>
+
+<main>
+<!-- 01 · espresso -->
+<section class="pin" id="abertura" data-scene="espresso">
+  <div class="stage">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="panel"><canvas class="seq" aria-hidden="true"></canvas></div>
+    <div class="beat b1">
+      <p class="eyebrow" data-i18n="h.eye">Café de origem · Torrado na casa</p>
+      <h1 class="serif split" data-i18n="h.title">Café que leva o <em>tempo</em> dele.</h1>
+      <p class="lede fade" style="--d:.5s" data-i18n="h.lede">Grãos da Mantiqueira, torra lenta em pequenos lotes e uma xícara feita sem pressa, no coração da Vila Madalena.</p>
+      <div class="ctas fade" style="--d:.7s"><a class="btn mag" href="#cardapio" data-i18n="h.cta1">Ver o cardápio</a><a class="btn ghost mag" href="#visite" data-i18n="h.cta2">Como chegar</a></div>
+    </div>
+    <div class="beat b2" aria-hidden="true">
+      <p class="eyebrow" data-i18n="h.b2eye">A extração perfeita</p>
+      <div class="big-num"><span id="secs">0</span><small data-i18n="h.secs">segundos</small></div>
+      <p class="lede" data-i18n="h.b2">É o tempo do nosso espresso. Nem um a mais, nem um a menos.</p>
+    </div>
+    <div class="beat b3" aria-hidden="true">
+      <p class="eyebrow" data-i18n="h.b3eye">A receita da casa</p>
+      <h2 class="serif" data-i18n="h.b3">Precisão de <em>laboratório</em>, alma de cozinha.</h2>
+      <div class="recipe"><div><b>9 bar</b><span data-i18n="h.r1">pressão</span></div><div><b>93 °C</b><span data-i18n="h.r2">água</span></div><div><b>18→36 g</b><span data-i18n="h.r3">dose</span></div></div>
+    </div>
+    <div class="hint" aria-hidden="true"><i></i><span data-i18n="h.hint">Role devagar</span></div>
+    <div class="cover-fade"></div>
+  </div>
+</section>
+
+<!-- 02 · origem -->
+<section class="pin" id="origem" data-scene="origem">
+  <div class="stage bars">
+    <canvas class="seq" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div class="o-title">
+      <p class="eyebrow" style="color:#FFC48F" data-i18n="o.eye">Capítulo 02 · Origem</p>
+      <h2 class="serif split" data-i18n="o.title">Nasce a 1.200 metros, <em>antes do sol</em>.</h2>
+    </div>
+    <div class="coord" aria-hidden="true">22°07′S · 45°03′W<br><span data-i18n="o.coord">Carmo de Minas · MG</span></div>
+    <div class="stats">
+      <div class="stat"><b><span class="count" data-to="1200" data-fmt="k">0</span> m</b><span data-i18n="o.s1">de altitude</span></div>
+      <div class="stat"><b data-i18n="o.s2b">Bourbon</b><span data-i18n="o.s2">amarelo, variedade da casa</span></div>
+      <div class="stat"><b><span class="count" data-to="100">0</span>%</b><span data-i18n="o.s3">colhido à mão</span></div>
+      <div class="stat"><b><span class="count" data-to="86">0</span> pts</b><span data-i18n="o.s4">na escala SCA</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · torra -->
+<section class="pin" id="torra" data-scene="torra">
+  <div class="stage">
+    <canvas class="seq" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <div class="crack" aria-hidden="true"></div>
+    <div class="t-copy">
+      <p class="eyebrow" data-i18n="t.eye">Capítulo 03 · Torra</p>
+      <h2 class="serif split" data-i18n="t.title">Doze minutos que <em>mudam tudo</em>.</h2>
+      <p class="fade" data-i18n="t.text">Torramos em lotes de 15 kg, três vezes por semana, ouvindo cada estalo. Role e acompanhe o grão do verde ao chocolate.</p>
+    </div>
+    <div class="hud" aria-hidden="true">
+      <div class="row">
+        <div class="temp"><span id="temp">24</span><sup>°C</sup></div>
+        <div class="side"><span data-i18n="t.time">tempo</span><b id="rtime">00:00</b><span data-i18n="t.stage">fase</span><b id="rstage">Secagem</b></div>
+      </div>
+      <div class="meter" id="meter"><i></i></div>
+      <div class="stages"><span data-i18n="t.st1">Secagem</span><span data-i18n="t.st2">Maillard</span><span data-i18n="t.st3">1º crack</span><span data-i18n="t.st4">Ponto</span></div>
+    </div>
+    <div class="bean" aria-hidden="true"><svg viewBox="0 0 100 130"><defs><radialGradient id="bg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse id="beanc" cx="50" cy="65" rx="42" ry="58" fill="#8a9a5e"/><ellipse cx="50" cy="65" rx="42" ry="58" fill="url(#bg)"/><path d="M44 10c18 22-14 52 6 110" stroke="rgba(0,0,0,.45)" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true"><div class="track" id="band"><span>Café de origem</span><span>Torra lenta</span><span>Feito sem pressa</span><span>Café de origem</span><span>Torra lenta</span><span>Feito sem pressa</span><span>Café de origem</span><span>Torra lenta</span><span>Feito sem pressa</span></div></div>
+
+<!-- manifesto -->
+<section class="pin" id="manifesto">
+  <div class="stage">
+    <p class="mani" id="mani" data-i18n="m.text">Servimos cada lote só até *21 dias* depois da torra. Depois disso, o café perde o que tem de mais bonito, e a gente prefere *começar de novo*.</p>
+    <p class="mani-sign" data-i18n="m.sign">Nosso combinado com você</p>
+  </div>
+</section>
+
+<!-- 04 · cardápio -->
+<section class="pin" id="cardapio">
+  <div class="stage">
+    <div class="cam" id="cam"><img alt="Mesa com espresso, cappuccino, pão de queijo e bolo de laranja" data-i18n-alt="c.alt" width="1600" height="1986" decoding="async" loading="lazy"></div>
+    <div class="ring" id="ring" aria-hidden="true"></div>
+    <div class="c-head" id="chead">
+      <p class="eyebrow" data-i18n="c.eye">Capítulo 04 · Cardápio</p>
+      <h2 class="serif split" data-i18n="c.title">Sente-se. A mesa <em>já está posta</em>.</h2>
+    </div>
+    <div class="card" id="card">
+      <div class="it"><span class="n">01 / 04</span><h3 data-i18n="c.i1">Espresso da casa</h3><p data-i18n="c.i1t">Bourbon amarelo, notas de caramelo e laranja. Servido no copo para você ver a crema.</p><div class="price"><b>R$ 9</b><span data-i18n="c.i1p">dose dupla R$ 13</span></div></div>
+      <div class="it"><span class="n">02 / 04</span><h3 data-i18n="c.i2">Cappuccino</h3><p data-i18n="c.i2t">Leite vaporizado na hora, desenho feito à mão, na caneca de barro da casa.</p><div class="price"><b>R$ 16</b><span data-i18n="c.i2p">opção com aveia</span></div></div>
+      <div class="it"><span class="n">03 / 04</span><h3 data-i18n="c.i3">Pão de queijo</h3><p data-i18n="c.i3t">Polvilho azedo e queijo canastra da Serra, saindo do forno de hora em hora.</p><div class="price"><b>R$ 14</b><span data-i18n="c.i3p">porção com 4</span></div></div>
+      <div class="it"><span class="n">04 / 04</span><h3 data-i18n="c.i4">Bolo de laranja</h3><p data-i18n="c.i4t">Receita da avó, com calda de laranja e um toque de alecrim. Combina com coado.</p><div class="price"><b>R$ 15</b><span data-i18n="c.i4p">a fatia</span></div></div>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="menu" aria-labelledby="menu-t">
+  <div class="head">
+    <h2 class="serif split" id="menu-t" data-i18n="mn.title">O cardápio <em>inteiro</em>.</h2>
+    <p class="fade" data-i18n="mn.text">Os grãos mudam com a safra. Pergunte ao barista qual lote está no moinho hoje.</p>
+  </div>
+  <div class="cols">
+    <div class="fade"><h3 data-i18n="mn.c1">Espressos</h3><ul>
+      <li><b data-i18n="mn.a1">Espresso</b><span>R$ 9</span><small data-i18n="mn.a1t">Bourbon amarelo, caramelo e laranja</small></li>
+      <li><b data-i18n="mn.a2">Cortado</b><span>R$ 12</span><small data-i18n="mn.a2t">Espresso com um dedo de leite</small></li>
+      <li><b data-i18n="mn.a3">Cappuccino</b><span>R$ 16</span><small data-i18n="mn.a3t">Na caneca de barro da casa</small></li>
+      <li><b data-i18n="mn.a4">Mocha de rapadura</b><span>R$ 19</span><small data-i18n="mn.a4t">Cacau da Bahia e rapadura</small></li>
+    </ul></div>
+    <div class="fade" style="--d:.12s"><h3 data-i18n="mn.c2">Filtrados</h3><ul>
+      <li><b data-i18n="mn.b1">Coado do dia</b><span>R$ 14</span><small data-i18n="mn.b1t">Método V60, 300 ml</small></li>
+      <li><b data-i18n="mn.b2">Prensa francesa</b><span>R$ 18</span><small data-i18n="mn.b2t">Para dividir, 500 ml</small></li>
+      <li><b data-i18n="mn.b3">Cold brew</b><span>R$ 17</span><small data-i18n="mn.b3t">18 horas de infusão a frio</small></li>
+      <li><b data-i18n="mn.b4">Tônica de café</b><span>R$ 20</span><small data-i18n="mn.b4t">Espresso, tônica e casca de laranja</small></li>
+    </ul></div>
+    <div class="fade" style="--d:.24s"><h3 data-i18n="mn.c3">Da cozinha</h3><ul>
+      <li><b data-i18n="mn.c31">Pão de queijo</b><span>R$ 14</span><small data-i18n="mn.c31t">Porção com 4, queijo canastra</small></li>
+      <li><b data-i18n="mn.c32">Bolo de laranja</b><span>R$ 15</span><small data-i18n="mn.c32t">Com calda e alecrim</small></li>
+      <li><b data-i18n="mn.c33">Tostex da Serra</b><span>R$ 24</span><small data-i18n="mn.c33t">Pão de fermentação natural e queijo meia-cura</small></li>
+      <li><b data-i18n="mn.c34">Grãos para levar</b><span>R$ 62</span><small data-i18n="mn.c34t">250 g, moídos na hora se quiser</small></li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- 05 · ritual -->
+<section class="pin" id="ritual">
+  <div class="stage">
+    <div class="r-copy">
+      <p class="eyebrow" data-i18n="r.eye">Capítulo 05 · Ritual</p>
+      <h2 class="serif split" data-i18n="r.title">O coado, <em>do nosso jeito</em>.</h2>
+      <ol class="steps" id="steps">
+        <li><b data-i18n="r.s1">Moer</b><small data-i18n="r.s1t">20 g, moagem média como açúcar cristal.</small></li>
+        <li><b data-i18n="r.s2">Escaldar</b><small data-i18n="r.s2t">Água a 93 °C no filtro de papel, para tirar o gosto.</small></li>
+        <li><b data-i18n="r.s3">Florescer</b><small data-i18n="r.s3t">40 ml de água e 30 segundos: o café respira e cresce.</small></li>
+        <li><b data-i18n="r.s4">Despejar</b><small data-i18n="r.s4t">Em círculos lentos, até 300 ml.</small></li>
+        <li><b data-i18n="r.s5">Servir</b><small data-i18n="r.s5t">Mexa a jarra e sirva na xícara aquecida.</small></li>
+      </ol>
+    </div>
+    <div class="r-art" aria-hidden="true">
+      <div class="timer"><span data-i18n="r.timer">cronômetro</span><b id="rt">0:00</b></div>
+      <svg viewBox="0 0 400 520" id="v60">
+        <defs>
+          <clipPath id="jar"><path d="M120 330h160l-8 150a26 26 0 0 1-26 24h-92a26 26 0 0 1-26-24z"/></clipPath>
+          <clipPath id="cone"><path d="M112 168h176l-62 118h-52z"/></clipPath>
+          <linearGradient id="cof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3b1d"/><stop offset="1" stop-color="#2a160b"/></linearGradient>
+        </defs>
+        <g id="kettle" style="transform-origin:300px 70px">
+          <path d="M250 40h90a10 10 0 0 1 10 10v58a14 14 0 0 1-14 14h-72a14 14 0 0 1-14-14z" fill="#2A1C13" stroke="#CDB79A" stroke-width="2"/>
+          <path d="M250 70c-30 0-50 0-80 30" stroke="#CDB79A" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M350 55c22 0 22 40 0 40" stroke="#CDB79A" stroke-width="2.5" fill="none"/>
+          <rect x="280" y="30" width="30" height="10" rx="4" fill="#CDB79A"/>
+        </g>
+        <path id="stream" d="M170 100 C176 120 196 140 200 196" stroke="#EADCC3" stroke-opacity=".75" stroke-width="3" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <rect id="bed" x="100" y="250" width="200" height="60" fill="url(#cof)" clip-path="url(#cone)"/>
+        <ellipse id="bloom" cx="200" cy="250" rx="60" ry="6" fill="#C9884F" opacity="0" clip-path="url(#cone)"/>
+        <path d="M100 168h200l-66 122h-68z" fill="none" stroke="#F3EAD9" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M150 290h100l-6 14h-88z" fill="#F3EAD9"/>
+        <g class="drops"><circle class="drop" cx="200" cy="310" r="3.2" fill="#8a4f28"/><circle class="drop d2" cx="200" cy="310" r="2.6" fill="#8a4f28"/><circle class="drop d3" cx="200" cy="310" r="3" fill="#8a4f28"/></g>
+        <rect id="liquid" x="110" y="504" width="180" height="180" fill="#3A2418" clip-path="url(#jar)"/>
+        <rect id="crema" x="110" y="500" width="180" height="5" fill="#B9803F" clip-path="url(#jar)"/>
+        <path d="M120 330h160l-8 150a26 26 0 0 1-26 24h-92a26 26 0 0 1-26-24z" fill="none" stroke="#F3EAD9" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M280 360c26 0 30 70 -6 80" stroke="#F3EAD9" stroke-width="3" fill="none"/>
+        <g class="steam" id="steam" opacity="0" stroke="#CDB79A" stroke-width="2" fill="none" stroke-linecap="round"><path d="M170 318c-8-14 8-22 0-36"/><path d="M200 318c-8-14 8-22 0-36"/><path d="M230 318c-8-14 8-22 0-36"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · visite -->
+<section id="visite" aria-labelledby="visite-t">
+  <div class="bg"><picture><source media="(max-width:900px)" srcset="/demos/torra-lenta/assets/img/casa-m.webp"><img src="/demos/torra-lenta/assets/img/casa.webp" alt="Salão da Torra Lenta no fim da tarde, com balcão de madeira e máquina de espresso" data-i18n-alt="v.alt" loading="lazy" decoding="async" width="2000" height="1116"></picture></div>
+  <div class="rays" aria-hidden="true"></div>
+  <div class="v-card fade">
+    <p class="eyebrow" data-i18n="v.eye">Capítulo 06 · Visite</p>
+    <h2 class="serif" id="visite-t" data-i18n="v.title">A porta está <em>aberta</em>.</h2>
+    <dl>
+      <dt data-i18n="v.k1">Endereço</dt><dd data-i18n="v.v1">Rua das Acácias, 128 · Vila Madalena, São Paulo</dd>
+      <dt data-i18n="v.k2">Horário</dt><dd data-i18n="v.v2">Terça a sexta, 7h às 19h<br>Sábado e domingo, 8h às 17h</dd>
+      <dt data-i18n="v.k3">Torra</dt><dd data-i18n="v.v3">Às quartas, aberta ao público às 16h</dd>
+    </dl>
+    <div class="ctas"><button class="btn mag demo-only" type="button" data-i18n="v.cta1">Reservar mesa</button><button class="btn ghost mag demo-only" type="button" data-i18n="v.cta2">Pedir pelo WhatsApp</button></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="f-top">
+    <h2 class="serif split" data-i18n="f.title">Até o próximo <em>café</em>.</h2>
+    <a class="eliora" href="/#contato">
+      <svg viewBox="3.4 10.4 33.2 25.2" fill="none" aria-hidden="true"><path d="M5 27a15 15 0 0 1 30 0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 27a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="27" r="2.6" fill="currentColor"/><path d="M5 34h30" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".5"/></svg>
+      <span><small data-i18n="f.small">Demo criada pela Eliora</small><b data-i18n="f.b">Quer um site assim para o seu negócio? Fale com a gente →</b></span>
+    </a>
+  </div>
+  <div class="f-bot"><span data-i18n="f.l">Torra Lenta é uma marca fictícia, criada para demonstração. Imagens geradas por IA.</span><span>© 2026 Eliora</span></div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOB = matchMedia('(max-width: 900px)').matches;
+const BASE = '/demos/torra-lenta/assets/';
+if (RM) document.documentElement.classList.add('rm');
+const MAXW = MOB ? 768 : 1120;
+const COUNTS = { espresso: { d: 94, m: 68 }, origem: { d: 104, m: 68 }, torra: { d: 104, m: 68 } };
+
+/* ---------- idioma ---------- */
+const EN = {
+  nav1:'Origin',nav2:'Roast',nav3:'Menu',nav4:'Ritual',nav5:'Visit',navcta:'Book a table',
+  ch1:'Espresso',ch2:'Origin',ch3:'Roast',ch4:'Menu',ch5:'Ritual',ch6:'Visit',
+  'h.eye':'Single origin · Roasted in house','h.title':'Coffee that takes <em>its time</em>.','h.lede':'Beans from the Mantiqueira mountains, slow-roasted in small batches and a cup made without rush, in the heart of Vila Madalena.','h.cta1':'See the menu','h.cta2':'Find us',
+  'h.b2eye':'The perfect extraction','h.secs':'seconds','h.b2':'That is how long our espresso takes. Not one second more, not one less.','h.b3eye':'The house recipe','h.b3':'Lab <em>precision</em>, kitchen soul.','h.r1':'pressure','h.r2':'water','h.r3':'dose','h.hint':'Scroll slowly',
+  'o.eye':'Chapter 02 · Origin','o.title':'Born at 1,200 metres, <em>before sunrise</em>.','o.coord':'Carmo de Minas · Brazil','o.s1':'above sea level','o.s2b':'Bourbon','o.s2':'yellow, our house variety','o.s3':'hand picked','o.s4':'on the SCA scale',
+  't.eye':'Chapter 03 · Roast','t.title':'Twelve minutes that <em>change everything</em>.','t.text':'We roast 15 kg batches three times a week, listening to every crack. Scroll and follow the bean from green to chocolate.','t.time':'time','t.stage':'stage','t.st1':'Drying','t.st2':'Maillard','t.st3':'1st crack','t.st4':'Done',
+  'm.text':'We serve each batch only up to *21 days* after roasting. After that, coffee loses what makes it beautiful, so we would rather *start again*.','m.sign':'Our promise to you',
+  'c.eye':'Chapter 04 · Menu','c.title':'Take a seat. <em>The table is set</em>.','c.alt':'Table with espresso, cappuccino, cheese bread and orange cake',
+  'c.i1':'House espresso','c.i1t':'Yellow Bourbon with notes of caramel and orange. Served in glass so you can see the crema.','c.i1p':'double shot R$ 13',
+  'c.i2':'Cappuccino','c.i2t':'Freshly steamed milk, hand-poured art, in our clay mug.','c.i2p':'oat milk available',
+  'c.i3':'Pão de queijo','c.i3t':'Brazilian cheese bread with canastra cheese, fresh from the oven every hour.','c.i3p':'portion of 4',
+  'c.i4':'Orange cake','c.i4t':'Grandma\'s recipe, orange syrup and a hint of rosemary. Perfect with filter coffee.','c.i4p':'per slice',
+  'mn.title':'The <em>whole</em> menu.','mn.text':'Beans change with the harvest. Ask the barista which lot is in the grinder today.','mn.c1':'Espresso','mn.c2':'Filter','mn.c3':'From the kitchen',
+  'mn.a1':'Espresso','mn.a1t':'Yellow Bourbon, caramel and orange','mn.a2':'Cortado','mn.a2t':'Espresso with a splash of milk','mn.a3':'Cappuccino','mn.a3t':'In our clay mug','mn.a4':'Rapadura mocha','mn.a4t':'Bahia cacao and raw cane sugar',
+  'mn.b1':'Filter of the day','mn.b1t':'V60 method, 300 ml','mn.b2':'French press','mn.b2t':'To share, 500 ml','mn.b3':'Cold brew','mn.b3t':'18 hours cold steeped','mn.b4':'Coffee tonic','mn.b4t':'Espresso, tonic and orange peel',
+  'mn.c31':'Pão de queijo','mn.c31t':'Portion of 4, canastra cheese','mn.c32':'Orange cake','mn.c32t':'With syrup and rosemary','mn.c33':'Serra toastie','mn.c33t':'Sourdough and semi-cured cheese','mn.c34':'Beans to go','mn.c34t':'250 g, ground to order',
+  'r.eye':'Chapter 05 · Ritual','r.title':'Pour-over, <em>our way</em>.','r.s1':'Grind','r.s1t':'20 g, medium grind like table sugar.','r.s2':'Rinse','r.s2t':'93 °C water through the paper filter.','r.s3':'Bloom','r.s3t':'40 ml of water and 30 seconds: the coffee breathes and rises.','r.s4':'Pour','r.s4t':'In slow circles, up to 300 ml.','r.s5':'Serve','r.s5t':'Swirl the carafe and pour into a warm cup.','r.timer':'timer',
+  'v.eye':'Chapter 06 · Visit','v.title':'Our door is <em>open</em>.','v.alt':'Torra Lenta café at golden hour, wooden counter and espresso machine','v.k1':'Address','v.v1':'Rua das Acácias, 128 · Vila Madalena, São Paulo','v.k2':'Hours','v.v2':'Tuesday to Friday, 7am to 7pm<br>Saturday and Sunday, 8am to 5pm','v.k3':'Roasting','v.v3':'Wednesdays, open to visitors at 4pm','v.cta1':'Book a table','v.cta2':'Order on WhatsApp',
+  'f.title':'Until the next <em>cup</em>.','f.small':'Demo built by Eliora','f.b':'Want a site like this for your business? Talk to us →','f.l':'Torra Lenta is a fictional brand made for demonstration. AI-generated images.'
+};
+const UI = { pt: { stages: ['Secagem','Maillard','1º crack','Ponto'], toast: 'Esta é uma demonstração: aqui entraria a reserva de verdade.', load: 'Carregando' },
+             en: { stages: ['Drying','Maillard','1st crack','Done'], toast: 'This is a demo: the real booking would open here.', load: 'Loading' } };
+let LANG = 'pt';
+const PT = {};
+$$('[data-i18n]').forEach((el) => { PT[el.dataset.i18n] = el.dataset.i18n === 'm.text' ? el.textContent : el.innerHTML; });
+$$('[data-i18n-alt]').forEach((el) => { PT[el.dataset.i18nAlt] = el.alt; });
+
+function split(el) {
+  const html = el.innerHTML; let i = 0;
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  const walk = (node) => [...node.childNodes].map((n) => {
+    if (n.nodeType === 3) return n.textContent.split(/(\s+)/).map((t) => /^\s+$/.test(t) || !t ? t : '<span class="w"><span style="--i:' + (i++) + '">' + t + '</span></span>').join('');
+    const tag = n.tagName.toLowerCase(); return '<' + tag + '>' + walk(n) + '</' + tag + '>';
+  }).join('');
+  el.innerHTML = walk(tmp);
+}
+function mani() {
+  const el = $('#mani'); const src = (LANG === 'pt' ? PT['m.text'] : EN['m.text']);
+  let hl = false;
+  el.innerHTML = src.split(/(\s+)/).map((t) => {
+    if (/^\s+$/.test(t) || !t) return t;
+    const start = t.startsWith('*'); if (start) hl = true;
+    const cls = 'mw' + (hl ? ' hl' : '');
+    const end = t.replace(/[.,]$/, '').endsWith('*');
+    const out = '<span class="' + cls + '">' + t.replace(/\*/g, '') + '</span>';
+    if (end) hl = false; return out;
+  }).join('');
+  maniWords = $$('.mw', el);
+}
+let maniWords = [];
+function applyLang() {
+  document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
+  $$('[data-i18n]').forEach((el) => {
+    const k = el.dataset.i18n; if (k === 'm.text') return;
+    const v = LANG === 'pt' ? PT[k] : (EN[k] || PT[k]); if (v == null) return;
+    el.innerHTML = v; if (el.classList.contains('split')) split(el);
+  });
+  $$('[data-i18n-alt]').forEach((el) => { const k = el.dataset.i18nAlt; el.alt = LANG === 'pt' ? PT[k] : EN[k]; });
+  mani();
+  $('#lang').innerHTML = LANG === 'pt' ? '<b>PT</b> / EN' : 'PT / <b>EN</b>';
+  $$('.split').forEach((el) => { if (el.dataset.seen) requestAnimationFrame(() => el.classList.add('in')); });
+  dirty = true;
+}
+$$('.split').forEach(split); mani();
+$('#lang').addEventListener('click', () => { LANG = LANG === 'pt' ? 'en' : 'pt'; applyLang(); });
+
+/* ---------- revelações ---------- */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); e.target.dataset.seen = 1; io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+$$('.split,.fade').forEach((el) => io.observe(el));
+
+/* ---------- sequências de quadros ---------- */
+function Seq(canvas, name, fx, fy) {
+  const count = COUNTS[name][MOB ? 'm' : 'd'];
+  const s = { gen: 0, canvas, ctx: canvas.getContext('2d', { alpha: false }), imgs: new Array(count), loaded: 0, count, cur: -1, want: 0, started: false, fx: fx || .5, fy: fy || .5 };
+  const dir = BASE + 'seq/' + name + '/' + (MOB ? 'm' : 'd') + '/';
+  const order = []; const seen = new Set();
+  [8, 4, 2, 1].forEach((st) => { for (let i = 0; i < count; i += st) if (!seen.has(i)) { seen.add(i); order.push(i); } });
+  s.start = (onProg) => {
+    if (s.started) return; s.started = true;
+    let q = 0; const N = MOB ? 4 : 6;
+    const gen = ++s.gen;
+    const next = () => { if (q >= order.length || gen !== s.gen) return; const i = order[q++]; const im = new Image(); im.decoding = 'async';
+      const put = (bm) => { if (gen !== s.gen) { bm.close && bm.close(); return; } s.imgs[i] = bm; s.loaded++; onProg && onProg(s.loaded / count); if (s.cur < 0 || Math.abs(i - s.want) < Math.abs(s.cur - s.want)) s.draw(s.want, true); next(); };
+      im.onload = () => {
+        /* quadros já decodificados e num tamanho fixo: desenhar no canvas não trava a rolagem */
+        im.decode().then(() => put(im), () => put(im));
+      };
+      im.onerror = next; im.src = dir + String(i + 1).padStart(3, '0') + '.webp'; };
+    for (let k = 0; k < N; k++) next();
+  };
+  s.release = () => { s.gen++; s.imgs.forEach((b) => b && b.close && b.close()); s.imgs = new Array(count); s.loaded = 0; s.started = false; s.cur = -1; };
+  s.size = () => { const r = canvas.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio || 1, MOB ? 2 : 1.25);
+    const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; s.cur = -1; s.draw(s.want, true); } };
+  s.draw = (f, force) => {
+    s.want = f; let i = Math.round(f);
+    if (!s.imgs[i]) { let d = 1; while (d < count && !s.imgs[i - d] && !s.imgs[i + d]) d++; i = s.imgs[i - d] ? i - d : i + d; }
+    const im = s.imgs[i]; if (!im || (!force && i === s.cur)) return; s.cur = i;
+    const cw = canvas.width, ch = canvas.height, iw = im.naturalWidth, ih = im.naturalHeight;
+    const sc = Math.max(cw / iw, ch / ih), dw = iw * sc, dh = ih * sc;
+    s.ctx.drawImage(im, (cw - dw) * s.fx, (ch - dh) * s.fy, dw, dh);
+  };
+  return s;
+}
+
+/* ---------- cenas ---------- */
+const scenes = [];
+function scene(el, render, opts = {}) { const sc = { el, render, p: 0, sp: -1, top: 0, len: 1, ...opts }; scenes.push(sc); return sc; }
+const nav = $('#nav');
+
+/* 01 espresso */
+const espSeq = Seq($('#abertura canvas'), 'espresso', .55, MOB ? .2 : .35);
+const b1 = $('.b1'), b2 = $('.b2'), b3 = $('.b3'), secs = $('#secs'), hint = $('.hint'), panel = $('#abertura .panel'), coverA = $('#abertura .cover-fade');
+scene($('#abertura'), (p) => {
+  espSeq.draw(clamp(p / .82) * (espSeq.count - 1));
+  const o1 = 1 - seg(p, .12, .24); b1.style.opacity = o1; b1.style.transform = 'translateY(' + (-40 * (1 - o1)) + 'px)'; b1.style.pointerEvents = o1 > .5 ? 'auto' : 'none';
+  const o2 = Math.min(seg(p, .26, .34), 1 - seg(p, .52, .6)); b2.style.opacity = o2; b2.style.transform = 'translateY(' + (30 * (1 - seg(p, .26, .34)) - 30 * seg(p, .52, .6)) + 'px)';
+  secs.textContent = Math.round(28 * ease(seg(p, .26, .48)));
+  const o3 = Math.min(seg(p, .62, .7), 1 - seg(p, .88, .96)); b3.style.opacity = o3; b3.style.transform = 'translateY(' + (30 * (1 - seg(p, .62, .7))) + 'px)';
+  hint.style.opacity = 1 - seg(p, .02, .08);
+  panel.style.setProperty('--zs', 1 + .12 * p);
+  coverA.style.opacity = seg(p, .9, 1);
+}, { seq: espSeq, rm: 0 });
+
+/* 02 origem */
+const oriSeq = Seq($('#origem canvas'), 'origem', .5, .5);
+const oStage = $('#origem .stage'), oTitle = $('.o-title'), stats = $$('#origem .stat'), counts = $$('#origem .count');
+scene($('#origem'), (p) => {
+  oriSeq.draw(clamp(p) * (oriSeq.count - 1));
+  oStage.style.setProperty('--bar', Math.min(seg(p, 0, .08), 1 - seg(p, .92, 1)));
+  oTitle.style.opacity = Math.min(seg(p, .04, .12), 1 - seg(p, .44, .54)); oTitle.style.transform = 'translateY(' + (-60 * seg(p, .44, .54)) + 'px)';
+  stats.forEach((s, i) => { const a = .46 + i * .07; const t = Math.min(seg(p, a, a + .1), 1 - seg(p, .92, .99)); s.style.opacity = t; s.style.transform = 'translateY(' + (30 * (1 - seg(p, a, a + .1))) + 'px)'; });
+  counts.forEach((c, i) => { const a = .46 + [0, 2, 3][i] * .07; const v = Math.round(+c.dataset.to * ease(seg(p, a, a + .2))); c.textContent = c.dataset.fmt === 'k' ? v.toLocaleString(LANG === 'pt' ? 'pt-BR' : 'en-US') : v; });
+}, { seq: oriSeq, rm: .75 });
+
+/* 03 torra */
+const torSeq = Seq($('#torra canvas'), 'torra', .5, .5);
+const temp = $('#temp'), rtime = $('#rtime'), rstage = $('#rstage'), meter = $('#meter'), beanc = $('#beanc'), beanBox = $('.bean'), crack = $('#torra .crack'), stSpans = $$('#torra .stages span'), tCopy = $('.t-copy');
+const BEAN = [[138, 154, 94], [200, 176, 106], [185, 128, 63], [138, 79, 40], [62, 34, 16]];
+let lastStage = -1;
+scene($('#torra'), (p) => {
+  torSeq.draw(clamp(p) * (torSeq.count - 1));
+  const r = ease(seg(p, .08, .92));
+  const T = Math.round(lerp(24, 218, r)); temp.textContent = T;
+  const secsT = Math.round(r * 750); rtime.textContent = String(Math.floor(secsT / 60)).padStart(2, '0') + ':' + String(secsT % 60).padStart(2, '0');
+  const st = T < 150 ? 0 : T < 196 ? 1 : T < 206 ? 2 : 3;
+  if (st !== lastStage) { lastStage = st; rstage.textContent = UI[LANG].stages[st]; stSpans.forEach((s, i) => s.classList.toggle('on', i === st)); }
+  meter.style.setProperty('--m', r.toFixed(4));
+  const x = r * (BEAN.length - 1), i = Math.min(BEAN.length - 2, Math.floor(x)), f = x - i;
+  beanc.setAttribute('fill', 'rgb(' + BEAN[i].map((c, k) => Math.round(lerp(c, BEAN[i + 1][k], f))).join(',') + ')');
+  beanBox.style.setProperty('--r', (r * 220).toFixed(1));
+  const ck = seg(T, 196, 202) * (1 - seg(T, 202, 214)); crack.style.opacity = ck * (.6 + .4 * Math.sin(p * 400));
+  beanBox.style.transform = 'scale(' + (1 + ck * .12) + ')';
+  tCopy.style.opacity = 1 - seg(p, .7, .82);
+}, { seq: torSeq, rm: .8, after() { lastStage = -1; } });
+
+/* manifesto */
+scene($('#manifesto'), (p) => {
+  const n = maniWords.length, k = Math.round(seg(p, .1, .85) * n);
+  maniWords.forEach((w, i) => w.classList.toggle('lit', i < k));
+}, { rm: 1 });
+
+/* 04 cardápio: a câmera passeia pela mesa */
+const card = $('#card'), cam = $('#cam'), camImg = $('#cam img'), ring = $('#ring'), its = $$('#card .it'), dots = $$('#dots i'), chead = $('#chead');
+const SHOTS = [ { f: [.5, .5], s: 1 }, { f: [.33, .34], s: 2.5 }, { f: [.505, .51], s: 2.2 }, { f: [.72, .3], s: 2.05 }, { f: [.32, .71], s: 2.3 }, { f: [.5, .5], s: 1 } ];
+let camBase = { w: 0, h: 0 };
+function camSize() {
+  const W = innerWidth, H = $('#cardapio .stage').clientHeight;
+  if (MOB) { camBase.w = W * 1.05; camBase.h = camBase.w * 1.241; } else { camBase.h = H * 1.02; camBase.w = camBase.h / 1.241; }
+  cam.style.width = camBase.w + 'px'; cam.style.height = camBase.h + 'px';
+}
+let lastIt = -2;
+scene($('#cardapio'), (p) => {
+  const W = innerWidth, H = $('#cardapio .stage').clientHeight;
+  const Tx = MOB ? W * .5 : W * .36, Ty = MOB ? H * .36 : H * .5;
+  const n = SHOTS.length - 1, x = clamp(p) * n, i = Math.min(n - 1, Math.floor(x)), lf = x - i;
+  const t = ease(seg(lf, 0, .55));
+  const a = SHOTS[i], b = SHOTS[i + 1];
+  const s = lerp(a.s, b.s, t), fx = lerp(a.f[0], b.f[0], t), fy = lerp(a.f[1], b.f[1], t);
+  const tx = Tx - fx * camBase.w * s, ty = Ty - fy * camBase.h * s;
+  cam.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+  let it = -1; for (let k = 0; k < 4; k++) if (x >= k + .55 && x < k + 1.3) it = k;
+  if (it !== lastIt) { lastIt = it; its.forEach((e, k) => e.classList.toggle('on', k === it)); card.style.opacity = it < 0 ? 0 : 1; }
+  dots.forEach((d, k) => d.style.setProperty('--f', clamp(x - k - .55).toFixed(3)));
+  ring.style.left = Tx + 'px'; ring.style.top = Ty + 'px'; ring.style.opacity = it >= 0 && lf > .6 && lf < .98 ? 1 : 0;
+  chead.style.opacity = 1 - seg(p, .03, .1);
+}, { rm: 0, resize: camSize });
+
+/* 05 ritual */
+const stream = $('#stream'), kettle = $('#kettle'), bed = $('#bed'), bloom = $('#bloom'), liquid = $('#liquid'), crema = $('#crema'), steam = $('#steam'), v60 = $('#v60'), rt = $('#rt'), steps = $$('#steps li');
+let lastStep = -1;
+scene($('#ritual'), (p) => {
+  const st = p < .16 ? 0 : p < .3 ? 1 : p < .48 ? 2 : p < .82 ? 3 : 4;
+  if (st !== lastStep) { lastStep = st; steps.forEach((s, i) => s.classList.toggle('on', i === st)); }
+  const pour = Math.max(seg(p, .18, .26) * (1 - seg(p, .28, .3)), seg(p, .32, .36) * (1 - seg(p, .44, .48)), seg(p, .5, .55) * (1 - seg(p, .78, .82)));
+  stream.style.strokeDashoffset = (1 - pour).toFixed(3);
+  kettle.style.transform = 'rotate(' + (-16 * Math.min(1, pour * 1.6)) + 'deg)';
+  const fill = ease(seg(p, .3, .9));
+  bed.setAttribute('y', (250 - 14 * seg(p, .32, .44) + 6 * seg(p, .82, .95)).toFixed(1));
+  bloom.setAttribute('opacity', (seg(p, .32, .4) * (1 - seg(p, .5, .6))).toFixed(2));
+  const ly = 504 - 150 * fill; liquid.setAttribute('y', ly.toFixed(1)); crema.setAttribute('y', (ly - 4).toFixed(1)); crema.setAttribute('opacity', fill > .02 ? 1 : 0);
+  v60.classList.toggle('dripping', p > .3 && p < .9);
+  steam.setAttribute('opacity', seg(p, .86, .95).toFixed(2));
+  const sec = Math.round(210 * seg(p, .14, .88)); rt.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}, { rm: .7 });
+
+/* faixa e visite (sem prender a tela) */
+const band = $('#band'), vbg = $('#visite .bg img'), visite = $('#visite');
+let bandW = 1, visTop = 0, visH = 1;
+function freeAnims() {
+  if (RM) return;
+  const y = scrollY;
+  band.style.transform = 'translate3d(' + (-((y * .35) % bandW)).toFixed(1) + 'px,0,0)';
+  const t = clamp(1 - (visTop - y + visH * .3) / innerHeight);
+  vbg.style.transform = 'scale(' + (1.22 - .22 * ease(t)).toFixed(4) + ') translateY(' + (-4 * t).toFixed(2) + '%)';
+}
+
+/* ---------- motor da rolagem ---------- */
+let dirty = true, lastY = 0, ticking = false;
+function measure() {
+  bandW = Math.max(1, band.scrollWidth / 3); const vr = visite.getBoundingClientRect(); visTop = vr.top + scrollY; visH = vr.height;
+  scenes.forEach((s) => { const r = s.el.getBoundingClientRect(); s.top = r.top + scrollY; s.len = Math.max(1, s.el.offsetHeight - innerHeight); s.resize && s.resize(); s.seq && s.seq.size(); });
+  dirty = true;
+}
+function loop() {
+  const y = scrollY; let moving = false;
+  scenes.forEach((s) => {
+    if (RM) return;
+    const raw = clamp((y - s.top) / s.len);
+    const near = y + innerHeight * 2.5 > s.top && y < s.top + s.len + innerHeight * 2;
+    if (near && s.seq && !s.seq.started) s.seq.start();
+    if (!near) { if (s.seq && s.seq.started && (y + innerHeight * 4 < s.top || y > s.top + s.len + innerHeight * 4)) s.seq.release(); if (s.sp >= 0) return; }
+    const k = MOB ? .36 : .3;
+    s.sp = s.sp < 0 || dirty ? raw : s.sp + (raw - s.sp) * k;
+    if (Math.abs(raw - s.sp) > .0004) moving = true; else s.sp = raw;
+    s.render(s.sp);
+  });
+  freeAnims();
+  nav.classList.toggle('solid', y > 40);
+  nav.classList.toggle('hide', y > lastY + 4 && y > 300 && !MOB ? true : (y < lastY - 4 ? false : nav.classList.contains('hide')));
+  lastY = y; dirty = false;
+  if (moving) requestAnimationFrame(loop); else ticking = false;
+}
+const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(loop); } };
+addEventListener('scroll', kick, { passive: true });
+let lastW = innerWidth;
+addEventListener('resize', () => { if (MOB && innerWidth === lastW) return; lastW = innerWidth; clearTimeout(measure.t); measure.t = setTimeout(() => { measure(); kick(); }, 120); });
+
+/* capítulos */
+const chapLinks = $$('.chap a');
+const cio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) chapLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -45% 0px' });
+['abertura', 'origem', 'torra', 'cardapio', 'ritual', 'visite'].forEach((id) => cio.observe(document.getElementById(id)));
+
+/* ---------- carregar ---------- */
+function boot() {
+  camImg.src = BASE + 'img/' + (MOB ? 'cardapio-m.webp' : 'cardapio.webp');
+  measure();
+  if (RM) {
+    scenes.forEach((s) => { s.seq && s.seq.start(); });
+    const show = () => scenes.forEach((s) => { s.render(s.rm); s.seq && s.seq.draw(s.rm * (s.seq.count - 1), true); });
+    const fix = () => { show(); [oTitle, tCopy].forEach((e) => { e.style.opacity = 1; e.style.transform = 'none'; }); counts.forEach((c) => { const v = +c.dataset.to; c.textContent = c.dataset.fmt === 'k' ? v.toLocaleString('pt-BR') : v; }); stats.forEach((e) => { e.style.opacity = 1; e.style.transform = 'none'; }); };
+    fix(); setTimeout(fix, 1200); setTimeout(fix, 3500);
+    its.forEach((e, k) => e.classList.toggle('on', k === 0)); card.style.opacity = 1;
+  } else kick();
+}
+const ldFill = $('#ld-fill'), ldPct = $('#ld-pct'), loader = $('.loader');
+let done = false;
+function finish() { if (done) return; done = true; loader.classList.add('done'); $$('.b1 .split,.b1 .fade').forEach((e) => { e.classList.add('in'); e.dataset.seen = 1; }); }
+espSeq.start((f) => {
+  const v = clamp(f / .2); ldFill.setAttribute('y', (70 - 44 * v).toFixed(1)); ldPct.textContent = String(Math.round(v * 100)).padStart(2, '0') + '%';
+  if (v >= 1) setTimeout(finish, 250);
+});
+setTimeout(finish, 3000);
+boot();
+document.fonts && document.fonts.ready.then(() => { measure(); kick(); });
+
+/* ---------- detalhes ---------- */
+const toast = $('#toast');
+$$('.demo-only').forEach((b) => b.addEventListener('click', () => { toast.textContent = UI[LANG].toast; toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toast.classList.remove('on'), 3200); }));
+if (!RM && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const cur = $('.cursor'); let mx = -99, my = -99, cx = -99, cy = -99, run = false;
+  const step = () => { cx += (mx - cx) * .25; cy += (my - cy) * .25; cur.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0)'; if (Math.abs(mx - cx) + Math.abs(my - cy) > .3) requestAnimationFrame(step); else run = false; };
+  addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
+  $$('a,button').forEach((el) => { el.addEventListener('pointerenter', () => cur.classList.add('big')); el.addEventListener('pointerleave', () => cur.classList.remove('big')); });
+  $$('.mag').forEach((el) => {
+    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * .25) + 'px,' + ((e.clientY - r.top - r.height / 2) * .35) + 'px)'; });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+}
+})();
+</script>
+</body>
+</html>
