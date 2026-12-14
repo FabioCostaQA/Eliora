@@ -633,6 +633,8 @@ function applyLang() {
 }
 $$('.split').forEach(split); mani();
 $('#lang').addEventListener('click', () => { LANG = LANG === 'pt' ? 'en' : 'pt'; applyLang(); });
+{ const q = new URLSearchParams(location.search).get('lang') || ((navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en');
+  if (q === 'en') setTimeout(() => { LANG = 'en'; applyLang(); }, 0); }
 
 /* ---------- revelações ---------- */
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); e.target.dataset.seen = 1; io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
