@@ -620,12 +620,15 @@ function mani() {
 let maniWords = [];
 function applyLang() {
   document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
+  document.title = LANG === 'pt' ? 'Torra Lenta | Café de origem (demo Eliora)' : 'Torra Lenta | Single origin coffee (Eliora demo)';
   $$('[data-i18n]').forEach((el) => {
     const k = el.dataset.i18n; if (k === 'm.text') return;
     const v = LANG === 'pt' ? PT[k] : (EN[k] || PT[k]); if (v == null) return;
     el.innerHTML = v; if (el.classList.contains('split')) split(el);
   });
   $$('[data-i18n-alt]').forEach((el) => { const k = el.dataset.i18nAlt; el.alt = LANG === 'pt' ? PT[k] : EN[k]; });
+  const BAND = { 'Café de origem': 'Single origin', 'Torra lenta': 'Slow roast', 'Feito sem pressa': 'Never rushed' };
+  $$('#band span').forEach((el) => { const pt = el.dataset.pt || (el.dataset.pt = el.textContent); el.textContent = LANG === 'pt' ? pt : (BAND[pt] || pt); });
   mani();
   $('#lang').innerHTML = LANG === 'pt' ? '<b>PT</b> / EN' : 'PT / <b>EN</b>';
   $$('.split').forEach((el) => { if (el.dataset.seen) requestAnimationFrame(() => el.classList.add('in')); });
