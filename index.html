@@ -385,6 +385,8 @@ main{position:relative}
 .pf-card{position:relative;flex:none;width:min(82vw,560px);scroll-snap-align:center;display:flex;flex-direction:column;gap:18px;text-decoration:none;color:inherit;--d:0;--ad:0;transform:perspective(1400px) rotateY(calc(var(--d) * -16deg)) scale(calc(1 - var(--ad) * .08));opacity:calc(1 - var(--ad) * .45)}
 .pf-cover{position:relative;aspect-ratio:16/10;border-radius:calc(18px*var(--rk) + 6px);overflow:hidden;border:1px solid var(--line);background:#101010;transition:border-color .4s,box-shadow .6s var(--e-soft)}
 .pf-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity .5s var(--e-soft),transform .9s var(--e-soft);pointer-events:none}
+.pf-vid.on{opacity:1;transform:none}
 a.pf-card:hover .pf-cover{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 60px rgba(var(--accent-rgb),.18)}
 .pf-shine{position:absolute;top:-20%;bottom:-20%;width:30%;left:calc(35% + var(--d) * 160%);background:linear-gradient(100deg,transparent,rgba(var(--glow-rgb),.14) 45%,rgba(255,255,255,.22) 50%,rgba(var(--glow-rgb),.14) 55%,transparent);transform:skewX(-14deg);opacity:calc(1 - var(--ad) * 1.5);pointer-events:none}
 .pf-badge{position:absolute;left:16px;top:16px;padding:6px 11px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.14);font-size:10.5px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -1761,12 +1763,14 @@ LANG_HOOKS.push(() => { $$('[data-words]').forEach((el) => { const v = getKey(CO
    kind: 'website' ou 'saas'; origin: 'demo' ou 'client'; url vazio = "Em breve";
    url: demo hospedada aqui mesmo = '/demos/<nome>/' (pasta demos/<nome>/index.html; depois rode node gen-security.js),
         projeto de cliente = endereço completo (https://...);
-   cover: caminho da imagem (ex.: 'assets/portfolio/meu-projeto.jpg'); vazio = capa desenhada em código. */
+   cover: caminho da imagem (ex.: 'assets/portfolio/meu-projeto.jpg'); vazio = capa desenhada em código.
+   preview (opcional): vídeo curto em loop, sem som, 640x400 (ex.: 'assets/portfolio/meu-projeto-previa.mp4');
+        toca ao passar o mouse no computador e quando o card aparece na tela no celular. */
 const PORTFOLIO = [
-  { kind: 'website', origin: 'demo', url: '/demos/torra-lenta/', cover: '/demos/torra-lenta/assets/img/capa.webp',
+  { kind: 'website', origin: 'demo', url: '/demos/torra-lenta/', cover: '/demos/torra-lenta/assets/img/capa.webp', preview: '/assets/portfolio/torra-lenta-previa.mp4',
     title: { pt: 'Torra Lenta, cafeteria', en: 'Torra Lenta, coffee house' },
     text: { pt: 'Site cinematográfico de uma cafeteria: o espresso escorre, o cafezal e a torra ganham vida com a rolagem.', en: 'A cinematic coffee house site: the espresso pours, the farm and the roast come alive as you scroll.' } },
-  { kind: 'website', origin: 'demo', url: '/demos/lumiere/', cover: '/demos/lumiere/assets/hero-ending.jpg',
+  { kind: 'website', origin: 'demo', url: '/demos/lumiere/', cover: '/demos/lumiere/assets/hero-ending.jpg', preview: '/assets/portfolio/lumiere-previa.mp4',
     title: { pt: 'Lumière, clínica de estética', en: 'Lumière, med spa' },
     text: { pt: 'Site em inglês para uma clínica de Miami: as cortinas se abrem com a rolagem e uma linha do tempo mostra quando cada tratamento faz efeito.', en: 'A site for a Miami med spa: the curtains open as you scroll and a timeline shows when each treatment takes effect.' } },
   { kind: 'saas', origin: 'demo', url: '', cover: '',
@@ -1786,7 +1790,7 @@ const PORTFOLIO = [
     const t = COPY[LANG].pf;
     const items = PORTFOLIO.map((it) => {
       const tag = (it.kind === 'saas' ? 'SaaS' : 'Website') + ' · ' + (it.origin === 'client' ? t.client : t.demo);
-      const cover = (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async">' : art(it.kind)) + '<span class="pf-badge mono">' + esc(tag) + '</span>' + (it.url ? '' : '<span class="pf-soon mono">' + esc(t.soon) + '</span>') + '<i class="pf-shine"></i>';
+      const cover = (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async">' : art(it.kind)) + (it.preview ? '<video class="pf-vid" data-src="' + esc(it.preview) + '" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>' : '') + '<span class="pf-badge mono">' + esc(tag) + '</span>' + (it.url ? '' : '<span class="pf-soon mono">' + esc(t.soon) + '</span>') + '<i class="pf-shine"></i>';
       const meta = '<div class="pf-meta"><h3>' + esc(it.title[LANG] || it.title.pt) + '</h3><p>' + esc(it.text[LANG] || it.text.pt) + '</p>' + (it.url ? '<span class="pf-go mono">' + esc(t.open) + ' ↗</span>' : '') + '</div>';
       return it.url
         ? '<a class="pf-card" role="listitem" href="' + esc(it.url) + '" target="_blank" rel="noopener"><div class="pf-cover">' + cover + '</div>' + meta + '</a>'
@@ -1795,8 +1799,34 @@ const PORTFOLIO = [
     items.push('<a class="pf-card" role="listitem" href="#contato"><div class="pf-cover"><div class="cv-art"></div><div class="cv-next">' + ARCS + '</div><span class="pf-badge mono">' + esc(t.next.tag) + '</span><i class="pf-shine"></i></div><div class="pf-meta"><h3>' + esc(t.next.title) + '</h3><p>' + esc(t.next.text) + '</p><span class="pf-go mono">' + esc(t.next.go) + ' →</span></div></a>');
     list.innerHTML = items.join('');
     cards = $$('.pf-card', list);
+    previews();
     layout();
   }
+  /* prévia em movimento: mouse em cima (computador) ou card visível na tela (celular/toque) */
+  const HOVER = matchMedia('(hover: hover) and (pointer: fine)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
+  let pfIO = null;
+  function play(v) {
+    if (CALM.matches) return;
+    if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => { if (v._want) v.classList.add('on'); }); }
+    v._want = true; const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+    if (v.readyState > 2) v.classList.add('on');
+  }
+  function stop(v) { v._want = false; v.classList.remove('on'); v.pause(); }
+  function previews() {
+    if (pfIO) { pfIO.disconnect(); pfIO = null; }
+    const vids = $$('.pf-vid', list); if (!vids.length) return;
+    if (HOVER.matches) {
+      vids.forEach((v) => {
+        const c = v.closest('.pf-card');
+        c.addEventListener('mouseenter', () => play(v)); c.addEventListener('mouseleave', () => stop(v));
+        c.addEventListener('focus', () => play(v)); c.addEventListener('blur', () => stop(v));
+      });
+    } else if ('IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData)) {
+      pfIO = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? play : stop)(e.target)), { threshold: 0.6 });
+      vids.forEach((v) => pfIO.observe(v));
+    }
+  }
+  HOVER.addEventListener('change', render);
   function layout() {
     if (!MQ.matches) { sec.style.height = ''; maxX = 0; track.style.setProperty('--tx', 0); cards.forEach((c) => { c.style.setProperty('--d', 0); c.style.setProperty('--ad', 0); }); resetScenes(); return; }
     const w = track.scrollWidth; maxX = Math.max(0, w - innerWidth);
