@@ -448,36 +448,35 @@ a.pf-card:hover .pf-cover{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 3
 .hold.done{border-color:var(--accent);box-shadow:0 0 40px rgba(var(--accent-rgb),.25)}
 .agent-note{color:var(--text-dim)}
 .flow{position:relative;display:flex;flex-direction:column;gap:18px;padding:22px;border-radius:calc(26px*var(--rk));background:radial-gradient(80% 60% at 70% 0%,rgba(var(--accent-rgb),calc(.04 + var(--hp,0) * .1)),transparent 70%),var(--panel);border:1px solid var(--line)}
-.mini{border-radius:12px;border:1px solid #262626;overflow:hidden;background:#0D0D0D;box-shadow:0 0 0 1px rgba(var(--accent-rgb),calc(var(--hp,0) * .3)),0 30px 70px rgba(0,0,0,.45)}
-.mini .br-bar{padding:9px 12px}
-.mini-live{margin-left:auto;font-size:9.5px;color:var(--accent);opacity:0;transition:opacity .5s}
+.build{box-shadow:0 0 0 1px rgba(var(--accent-rgb),calc(var(--hp,0) * .3)),0 30px 70px rgba(0,0,0,.45)}
+.build .br-bar{padding:9px 12px}
+.br-url .bu-live{display:none}
+.flow.done .br-url .bu-draft{display:none}
+.flow.done .br-url .bu-live{display:inline}
+.mini-live{margin-left:auto;font-size:9.5px;color:#5BE39A;font-style:normal;letter-spacing:.1em;opacity:0;transition:opacity .5s}
 .flow.done .mini-live{opacity:1}
-.mini-body{position:relative;aspect-ratio:16/6.4;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto 1fr;gap:8px 18px;padding:16px 18px;box-sizing:border-box}
-.mini-body span{--e:clamp(0,calc((var(--hp,0) - var(--o,0)) * 6),1);display:block;border-radius:4px;opacity:calc(.08 + .92 * var(--e));transform:translate3d(0,calc((1 - var(--e)) * 10px),0)}
-.m1{--o:0;height:10px;width:85%;background:var(--text-primary)}
-.m2{--o:.08;grid-column:1;height:10px;width:60%;background:var(--text-primary)}
-.m3{--o:.16;grid-column:1;width:32%;height:16px;border-radius:999px!important;background:var(--accent);align-self:start;margin-top:6px}
-.m4{--o:.3;grid-column:2;grid-row:1 / span 3;border-radius:8px!important;background:radial-gradient(circle at 50% 90%,rgba(var(--accent-rgb),.5),rgba(var(--accent-rgb),.05) 65%),#151515}
-.m5,.m6{display:none!important}
+/* do esboço ao site: caixas tracejadas viram a Torra Lenta enquanto o botão é segurado */
+.bu-stage{--rv:clamp(0,calc((var(--hp,0) - .42) * 1.9),1);--d:clamp(0,calc((var(--hp,0) - .2) * 5),1);position:relative;aspect-ratio:16/10;overflow:hidden;background:#0E0E0E}
+.bu-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 calc((1 - var(--rv)) * 100%) 0 0)}
+.bu-wire{position:absolute;inset:0;clip-path:inset(0 0 0 calc(var(--rv) * 100%))}
+.bu-wire b{--e:clamp(0,calc((var(--hp,0) - var(--o,0)) * 9),1);position:absolute;border:1.5px dashed rgba(var(--accent-rgb),.55);border-radius:5px;background:rgba(255,255,255,calc(var(--d) * .07));opacity:calc(.3 + var(--e) * .7);transform:scale(calc(.97 + var(--e) * .03))}
+.bu-wire b.pill{border-radius:999px}
+.bu-wire b.img{background:radial-gradient(circle at 50% 70%,rgba(var(--accent-rgb),calc(var(--d) * .16)),transparent 70%),rgba(255,255,255,calc(var(--d) * .04))}
+.bu-scan{position:absolute;top:0;bottom:0;left:calc(var(--rv) * 100%);width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 24px 5px rgba(var(--accent-rgb),.55);opacity:calc(var(--rv) * (1 - var(--rv)) * 8)}
 .mini-burst{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--accent);opacity:0;pointer-events:none}
 .flow.done .mini-burst{animation:burst 1.1s var(--e-out) both}
 @keyframes burst{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(14)}}
-.flow-steps{position:relative;display:flex;flex-direction:column;gap:4px}
-.flow-line{position:absolute;left:27px;top:30px;bottom:30px;width:2px;background:var(--line)}
-.flow-line i{position:absolute;inset:0;background:linear-gradient(180deg,var(--glow),var(--accent));transform-origin:top;transform:scaleY(var(--hp,0))}
-.fstep{position:relative;display:flex;gap:20px;align-items:flex-start;padding:12px 18px 12px 12px;border-radius:calc(16px*var(--rk));border:1px solid transparent;transition:background .6s var(--e-soft),border-color .6s}
-.fstep .dot{flex:none;width:30px;height:30px;margin-top:2px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--text-dim);transition:border-color .5s,background .5s,color .5s,box-shadow .6s}
-.fstep h3{font-size:18px;line-height:1.3;color:var(--text-secondary);transition:color .5s}
-.fstep p{font-size:15px;color:var(--text-dim);margin-top:4px;transition:color .5s}
-.fstep.lit{background:rgba(var(--accent-rgb),.06);border-color:rgba(var(--accent-rgb),.25)}
-.fstep.lit .dot{border-color:var(--accent);background:var(--accent);color:var(--ink-on-accent);box-shadow:0 0 22px rgba(var(--accent-rgb),.55)}
-.fstep.lit h3{color:var(--text-primary)}
-.fstep.lit p{color:var(--text-secondary)}
-.flow.done .fstep:nth-child(3){transition-delay:.18s}
-.flow.done .fstep:nth-child(4){transition-delay:.36s}
-.flow-badge{align-self:flex-start;margin-left:56px;opacity:0;transform:translateY(8px);transition:opacity .6s var(--e-soft) .55s,transform .6s var(--e-out) .55s;color:var(--accent)}
+.bu-rail{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding-top:16px}
+.bu-rail::before,.bu-rail::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--line)}
+.bu-rail::after{background:var(--accent);transform-origin:left;transform:scaleX(var(--hp,0));box-shadow:0 0 12px rgba(var(--accent-rgb),.5)}
+.bu-step{display:flex;flex-direction:column;gap:4px;padding-right:12px}
+.bu-step b{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);transition:color .5s}
+.bu-step span{font-size:13.5px;line-height:1.4;color:var(--text-dim);transition:color .5s}
+.bu-step.lit b{color:var(--accent)}
+.bu-step.lit span{color:var(--text-secondary)}
+.flow-badge{align-self:flex-start;opacity:0;transform:translateY(8px);transition:opacity .6s var(--e-soft) .55s,transform .6s var(--e-out) .55s;color:var(--accent)}
 .flow.done .flow-badge{opacity:1;transform:none}
-@media (max-width:900px){.agent{grid-template-columns:1fr;gap:40px}.flow{padding:16px}.flow-badge{margin-left:42px}}
+@media (max-width:900px){.agent{grid-template-columns:1fr;gap:40px}.flow{padding:16px}.bu-step span{display:none}}
 
 /* ================= por que a Eliora: profundidade e linha de luz ================= */
 .why-h{font-size:calc(var(--hs) * clamp(34px,5.2vw,78px));line-height:1.02;letter-spacing:-.05em;text-align:center;max-width:17ch;margin:0 auto}
@@ -958,15 +957,19 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <span class="mono agent-note part" id="hold-note" data-i="agent.note">Exemplo ilustrativo</span>
 </div>
 <div class="flow" id="flow" aria-live="polite">
-<div class="mini" aria-hidden="true">
-<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">seusite.com.br</span><em class="mini-live mono">● Live</em></div>
-<div class="mini-body"><span class="m1"></span><span class="m2"></span><span class="m3"></span><span class="m4"></span><span class="m5"></span><span class="m6"></span><i class="mini-burst"></i></div>
+<div class="win build" aria-hidden="true">
+<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono"><span class="bu-draft" data-i="agent.draft">rascunho · torra-lenta</span><span class="bu-live">eliorahub.space/demos/torra-lenta</span></span><em class="mini-live mono" data-i="agent.live">● No ar</em></div>
+<div class="bu-stage">
+<img src="/assets/servicos/torra-lenta-pt.webp" data-src-pt="/assets/servicos/torra-lenta-pt.webp" data-src-en="/assets/servicos/torra-lenta-en.webp" alt="" width="1400" height="875" loading="lazy" decoding="async">
+<div class="bu-wire"><b class="nav" style="left:3%;top:4%;width:13%;height:4.2%;--o:0.02"></b><b style="left:56%;top:4.6%;width:26%;height:3%;--o:0.05"></b><b class="pill" style="left:87%;top:3.8%;width:10%;height:5%;--o:0.08"></b><b style="left:3%;top:44%;width:19%;height:1.6%;--o:0.11"></b><b style="left:3%;top:49%;width:31%;height:7%;--o:0.13"></b><b style="left:3%;top:57.5%;width:21%;height:7%;--o:0.15"></b><b style="left:3%;top:68%;width:30%;height:6%;--o:0.17"></b><b class="pill" style="left:3%;top:79%;width:9%;height:5.5%;--o:0.19"></b><b class="pill" style="left:13%;top:79%;width:8%;height:5.5%;--o:0.2"></b><b class="img" style="left:40%;top:13%;width:56%;height:82%;--o:0.09"></b></div>
+<i class="bu-scan"></i><i class="mini-burst"></i>
 </div>
-<div class="flow-steps">
-<div class="flow-line" aria-hidden="true"><i></i></div>
-<div class="fstep"><span class="dot">01</span><div><h3 data-i="agent.s1t">Design aprovado</h3><p data-i="agent.s1d"></p></div></div>
-<div class="fstep"><span class="dot">02</span><div><h3 data-i="agent.s2t">Código em produção</h3><p data-i="agent.s2d"></p></div></div>
-<div class="fstep"><span class="dot">03</span><div><h3 data-i="agent.s3t">No ar e medindo</h3><p data-i="agent.s3d"></p></div></div>
+</div>
+<div class="bu-rail">
+<div class="bu-step"><b data-i="agent.r0">01 Esboço</b><span data-i="agent.r0d"></span></div>
+<div class="bu-step"><b data-i="agent.r1">02 Design</b><span data-i="agent.r1d"></span></div>
+<div class="bu-step"><b data-i="agent.r2">03 Código</b><span data-i="agent.r2d"></span></div>
+<div class="bu-step"><b data-i="agent.r3">04 No ar</b><span data-i="agent.r3d"></span></div>
 </div>
 <span class="mono flow-badge" data-i="agent.done">No ar.</span>
 </div>
@@ -1096,8 +1099,8 @@ services:{eyebrow:'Serviços',title:'Websites e SaaS',list:[
 saas:{n0:'Torneios',n1:'Partidas',n2:'Equipes',n3:'Inscrições',n4:'Pagamentos',kind:'Torneio · Futsal',name:'Copa de Verão 2027',live:'Ao vivo',s0:'Equipes',s1:'Partidas jogadas',s2:'Inscrições pagas',r0:'Quartas de final',r1:'Semifinais',r2:'Final',t0:'Leões FC',t1:'Falcões',t2:'Tigres',t3:'Lobos',t4:'Raios',t5:'Corsários',t6:'Tubarões',t7:'Titãs',tbd:'A definir',when:'Sáb, 18h · Quadra 1',semi2:'Semifinal 2',next:'Próximo jogo',where:'Sáb, 18h · Quadra 1',cap:'Conceito',capt:'Brackt, app para organizar torneios',alt:'Tela do Brackt, um app conceito de torneios: chave da Copa de Verão 2027 com uma semifinal ao vivo.'},
 work:{live:'Demos no ar'},
 pf:{eyebrow:'Portfólio',title:'Projetos que já estão no ar.',text:'Demos e projetos de clientes, sites e SaaS. Clique para abrir cada um ao vivo.',hint:'Role para ver',open:'Abrir projeto',soon:'Em breve',demo:'Demo',client:'Cliente',next:{tag:'Próximo',title:'Seu projeto pode ser o próximo.',text:'Conte o que você quer construir e a gente mostra o caminho.',go:'Fale com a gente'}},
-agent:{eyebrow:'Na prática',title:'Segure o botão e veja um site ir ao ar.',text:'Do primeiro esboço à página publicada. É assim que um projeto ganha vida com a Eliora.',hold:'Segure para publicar',done:'No ar. Pronto para receber visitas.',active:'Publicado',note:'Exemplo ilustrativo',
-s1t:'Design aprovado',s1d:'Layout, textos e identidade validados com você.',s2t:'Código em produção',s2d:'Construído leve, rápido e perfeito no celular.',s3t:'No ar e medindo',s3d:'Domínio, SEO e métricas ligados desde o primeiro dia.'},
+agent:{eyebrow:'Na prática',title:'Segure o botão e veja um site ir ao ar.',text:'Do primeiro esboço à página publicada. É assim que um projeto ganha vida com a Eliora.',hold:'Segure para publicar',done:'No ar. Pronto para receber visitas.',active:'Publicado',note:'Exemplo com a nossa demo Torra Lenta',draft:'rascunho · torra-lenta',live:'● No ar',r0:'01 Esboço',r0d:'Estrutura e conteúdo no lugar.',r1:'02 Design',r1d:'Tipografia, cores e imagens da marca.',r2:'03 Código',r2d:'Leve, rápido e perfeito no celular.',r3:'04 No ar',r3d:'Domínio, SEO e métricas desde o dia 1.',
+},
 why:{eyebrow:'Por que a Eliora',title:'Estratégia, design e código no mesmo time.',list:[
 {title:'Design que converte',text:'Cada tela tem um objetivo: levar o visitante ao próximo passo.'},
 {title:'Velocidade de verdade',text:'Sites e sistemas leves, rápidos no celular e bem posicionados no Google.'},
@@ -1136,8 +1139,8 @@ services:{eyebrow:'Services',title:'Websites and SaaS',list:[
 saas:{n0:'Tournaments',n1:'Matches',n2:'Teams',n3:'Sign-ups',n4:'Payments',kind:'Tournament · Futsal',name:'Summer Cup 2027',live:'Live',s0:'Teams',s1:'Matches played',s2:'Paid sign-ups',r0:'Quarterfinals',r1:'Semifinals',r2:'Final',t0:'Lions FC',t1:'Falcons',t2:'Tigers',t3:'Wolves',t4:'Bolts',t5:'Corsairs',t6:'Sharks',t7:'Titans',tbd:'TBD',when:'Sat, 6 PM · Court 1',semi2:'Semifinal 2',next:'Up next',where:'Sat, 6 PM · Court 1',cap:'Concept',capt:'Brackt, a tournament management app',alt:'Brackt, a concept tournament app: the Summer Cup 2027 bracket with a semifinal in progress.'},
 work:{live:'Live demos'},
 pf:{eyebrow:'Portfolio',title:'Projects already live.',text:'Demos and client projects, websites and SaaS. Click to open each one live.',hint:'Scroll to see',open:'Open project',soon:'Coming soon',demo:'Demo',client:'Client',next:{tag:'Next',title:'Your project could be next.',text:'Tell us what you want to build and we will show you the way.',go:'Talk to us'}},
-agent:{eyebrow:'In practice',title:'Hold the button and watch a site go live.',text:'From the first sketch to the published page. This is how a project comes to life with Eliora.',hold:'Hold to publish',done:'Live. Ready for visitors.',active:'Published',note:'Illustrative example',
-s1t:'Design approved',s1d:'Layout, copy and identity signed off with you.',s2t:'Code in production',s2d:'Built light, fast and flawless on mobile.',s3t:'Live and measuring',s3d:'Domain, SEO and analytics on from day one.'},
+agent:{eyebrow:'In practice',title:'Hold the button and watch a site go live.',text:'From the first sketch to the published page. This is how a project comes to life with Eliora.',hold:'Hold to publish',done:'Live. Ready for visitors.',active:'Published',note:'Shown with our Torra Lenta demo',draft:'draft · torra-lenta',live:'● Live',r0:'01 Sketch',r0d:'Structure and content in place.',r1:'02 Design',r1d:'Brand type, colors and imagery.',r2:'03 Code',r2d:'Light, fast and flawless on mobile.',r3:'04 Live',r3d:'Domain, SEO and analytics from day one.',
+},
 why:{eyebrow:'Why Eliora',title:'Strategy, design and code on one team.',list:[
 {title:'Design that converts',text:'Every screen has one job: lead the visitor to the next step.'},
 {title:'Real speed',text:'Light sites and systems, fast on mobile and well ranked on Google.'},
@@ -1634,11 +1637,11 @@ addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { m
 /* ================= segure para ativar ================= */
 const hold = (function () {
   const btn = $('#hold'), flow = $('#flow'), label = $('#hold-label'); if (!btn) return null;
-  const steps = $$('.fstep', flow);
+  const steps = $$('.bu-step', flow), TH = [0.02, 0.22, 0.45, 1];
   let p = 0, down = false, raf = null, last = 0, done = false;
   const set = () => {
     btn.style.setProperty('--hp', p.toFixed(3)); flow.style.setProperty('--hp', p.toFixed(3));
-    steps.forEach((s, i) => { const on = done || p >= (i + 0.35) / 3; if (s._on !== on) { s._on = on; s.classList.toggle('lit', on); } });
+    steps.forEach((s, i) => { const on = done || p >= TH[i]; if (s._on !== on) { s._on = on; s.classList.toggle('lit', on); } });
   };
   const finish = () => { done = true; p = 1; btn.classList.add('done'); flow.classList.add('done'); btn.setAttribute('aria-pressed', 'true'); relabel(); set(); };
   const loop = (now) => {
@@ -1792,7 +1795,7 @@ LANG_HOOKS.push(() => { $$('[data-words]').forEach((el) => { const v = getKey(CO
     const kc = clamp((kb - 0.12) / 0.42, 0, 1); count(1 - Math.pow(1 - kc, 3));
   }
   function lang() {
-    $$('[data-src-en]', sec).forEach((im) => { const v = im.getAttribute(LANG === 'en' ? 'data-src-en' : 'data-src-pt'); if (im.getAttribute('src') !== v) im.src = v; });
+    $$('[data-src-en]').forEach((im) => { const v = im.getAttribute(LANG === 'en' ? 'data-src-en' : 'data-src-pt'); if (im.getAttribute('src') !== v) im.src = v; });
     $$('a[data-demo]', sec).forEach((a) => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + LANG; });
     $$('[data-i-label]', sec).forEach((el) => { const v = getKey(COPY[LANG], el.getAttribute('data-i-label')); if (typeof v === 'string') el.setAttribute('aria-label', v); });
   }
