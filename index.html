@@ -298,61 +298,75 @@ main{position:relative}
 .chap li{display:flex;gap:12px;align-items:baseline;font-size:15.5px;color:var(--text-soft)}
 .chap li::before{content:"";flex:none;width:14px;height:1.5px;background:var(--accent);transform:translateY(-4px)}
 .chap-note{grid-row:3;justify-self:end;color:var(--text-dim);margin-top:14px;font-size:11px}
-/* o aparelho: um navegador que se monta na sua frente */
-.dev{perspective:1600px}
-.dev-in{position:relative;border-radius:calc(16px*var(--rk) + 6px);border:1px solid rgba(255,255,255,.1);background:#0D0D0D;overflow:hidden;transform-origin:30% 50%;transform:rotateY(calc((1 - var(--k,0)) * -24deg)) rotateX(calc((1 - var(--k,0)) * 9deg)) scale(calc(.86 + var(--k,0) * .14));box-shadow:0 50px 120px rgba(0,0,0,.65)}
-.dev-in::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.35),0 0 80px rgba(var(--accent-rgb),.25);opacity:calc(var(--k,0) * var(--k,0))}
+/* telas reais: projetos da Eliora em janelas de navegador que se montam na sua frente */
+.dev{position:relative;perspective:1600px;container-type:inline-size;--u:1cqw}
+.dev-in{position:relative;transform-origin:30% 50%;transform:rotateY(calc((1 - var(--k,0)) * -20deg)) rotateX(calc((1 - var(--k,0)) * 8deg)) scale(calc(.88 + var(--k,0) * .12))}
+.win{position:relative;display:block;text-decoration:none;border-radius:calc(10px*var(--rk) + 6px);border:1px solid rgba(255,255,255,.1);background:#0D0D0D;overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.65)}
+.win img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
 .br-bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07);background:#121212}
 .br-bar i{width:9px;height:9px;border-radius:50%;background:#2A2A2A}
-.br-url{margin-left:12px;flex:1;max-width:260px;padding:5px 12px;border-radius:999px;background:#1A1A1A;color:var(--text-dim);font-size:10px;letter-spacing:.06em;text-transform:none}
-.br-body,.sa-body{position:relative;aspect-ratio:16/9.4;overflow:hidden}
-.br-body{padding:4.5% 5%;box-sizing:border-box;display:flex;flex-direction:column;gap:7%}
-.dev [style],.dev .wf,.w-nav,.w-copy>*,.w-img,.w-cards span,.w-chips span,.sa-side,.kpi,.sa-plans span{--e:clamp(0,calc((var(--k,0) - var(--o,0)) * 7),1)}
-.wf{position:absolute;background:rgba(var(--accent-rgb),.16)}
-.wf-h{left:0;right:0;top:38%;height:1px;transform:scaleX(var(--e));transform-origin:left;--o:0}
-.wf-v{top:0;bottom:0;left:52%;width:1px;transform:scaleY(var(--e));transform-origin:top;--o:.03}
-.wf-v2{top:0;bottom:0;left:5%;width:1px;transform:scaleY(var(--e));transform-origin:top;--o:.06}
-.w-nav{--o:.12;display:flex;align-items:center;gap:6%;opacity:var(--e)}
-.w-nav b{width:16%;height:9px;border-radius:3px;background:var(--text-primary)}
-.w-nav span{width:8%;height:5px;border-radius:3px;background:#3A3A3A}
-.w-nav em{margin-left:auto;width:13%;height:14px;border-radius:999px;background:var(--accent)}
-.w-hero{position:relative;flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
-.w-copy{display:flex;flex-direction:column;gap:9px}
-.w-copy>*{opacity:var(--e);transform:translate3d(calc((1 - var(--e)) * -16px),0,0)}
-.w-l{display:block;height:clamp(9px,1.3vw,16px);border-radius:4px;background:var(--text-primary)}
-.l1{width:92%;--o:.2}.l2{width:70%;--o:.26}.l3{width:48%;height:6px!important;background:#4A4A4A!important;--o:.32}
-.w-btn{display:block;width:34%;height:clamp(14px,1.8vw,22px);border-radius:999px;background:var(--accent);margin-top:6px;--o:.38;box-shadow:0 0 24px rgba(var(--accent-rgb),.45)}
-.w-img{--o:.3;position:relative;height:100%;max-height:150px;border-radius:10px;display:grid;place-items:center;color:var(--accent);background:radial-gradient(circle at 50% 80%,rgba(var(--accent-rgb),.45),rgba(var(--accent-rgb),.06) 60%,transparent 75%),#141414;opacity:var(--e);transform:scale(calc(.8 + var(--e) * .2))}
-.w-img svg{width:44%;filter:drop-shadow(0 0 10px rgba(var(--accent-rgb),.7))}
-.w-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;height:20%}
-.w-cards span{border-radius:8px;background:#171717;border:1px solid #232323;opacity:var(--e);transform:translate3d(0,calc((1 - var(--e)) * 18px),0)}
-.w-cards span:nth-child(1){--o:.45}.w-cards span:nth-child(2){--o:.5}.w-cards span:nth-child(3){--o:.55}
-.w-sweep{position:absolute;top:-20%;bottom:-20%;width:26%;left:calc((var(--k,0) - .68) * 560% - 30%);background:linear-gradient(100deg,transparent,rgba(var(--glow-rgb),.16) 45%,rgba(255,255,255,.28) 50%,rgba(var(--glow-rgb),.16) 55%,transparent);transform:skewX(-14deg);pointer-events:none}
-.w-chips{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;font-size:9.5px;letter-spacing:.08em}
-.w-chips span{padding:5px 9px;border-radius:999px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.4);color:var(--glow);opacity:var(--e);transform:translate3d(0,calc((1 - var(--e)) * 10px),0)}
-.w-chips span:nth-child(1){--o:.78}.w-chips span:nth-child(2){--o:.83}.w-chips span:nth-child(3){--o:.88}
-/* o SaaS: um painel que se monta */
-.sa-body{display:grid;grid-template-columns:15% 1fr}
-.sa-side{--o:.04;display:flex;flex-direction:column;gap:12px;padding:16px 12px;border-right:1px solid rgba(255,255,255,.06);opacity:var(--e)}
-.sa-side b{width:60%;height:9px;border-radius:3px;background:var(--accent);margin-bottom:8px}
-.sa-side span{height:6px;border-radius:3px;background:#2E2E2E}
-.sa-side span.on{background:var(--text-primary)}
-.sa-main{display:flex;flex-direction:column;gap:5%;padding:4.5% 5%}
-.sa-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
-.kpi{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:#151515;border:1px solid #232323;opacity:var(--e);transform:translate3d(0,calc((1 - var(--e)) * 14px),0)}
-.kpi:nth-child(1){--o:.12}.kpi:nth-child(2){--o:.17}.kpi:nth-child(3){--o:.22}
-.kpi span{font-size:8.5px;letter-spacing:.08em;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi b{font-family:var(--display);font-size:clamp(14px,1.7vw,26px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.kpi:nth-child(1) b{color:var(--accent)}
-.sa-chart{position:relative;flex:1;min-height:0;border-radius:10px;background:#121212;border:1px solid #1F1F1F;overflow:hidden}
-.sa-chart svg{position:absolute;inset:0;width:100%;height:100%}
-.sa-line{stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc((var(--k,0) - .28) * 2.2),1));filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),.7))}
-.sa-area{opacity:clamp(0,calc((var(--k,0) - .55) * 4),1)}
-.sa-dot{position:absolute;right:0;top:12.7%;width:10px;height:10px;margin:-5px -5px 0 0;border-radius:50%;background:var(--glow);box-shadow:0 0 16px 4px rgba(var(--accent-rgb),.7);opacity:clamp(0,calc((var(--k,0) - .72) * 8),1)}
-.sa-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
-.sa-plans span{padding:8px 10px;border-radius:8px;border:1px solid #262626;background:#141414;font-size:11px;color:var(--text-secondary);text-align:center;opacity:var(--e);transform:translate3d(0,calc((1 - var(--e)) * 12px),0)}
-.sa-plans span:nth-child(1){--o:.6}.sa-plans span:nth-child(2){--o:.65}.sa-plans span:nth-child(3){--o:.7}
-.sa-plans .pro{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-rgb),.08)}
+.br-url{margin-left:12px;flex:1;max-width:300px;padding:5px 12px;border-radius:999px;background:#1A1A1A;color:var(--text-dim);font-size:10px;letter-spacing:.06em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shots{padding:7% 0 0 0}
+.shot-b{position:absolute;right:0;top:0;width:80%;opacity:calc(.25 + var(--k,0) * .3);filter:saturate(.8);transform:translate3d(calc((1 - var(--k,0)) * -60px),calc((1 - var(--k,0)) * 40px),0)}
+.shot-a{width:90%;transition:border-color .4s var(--e-soft)}
+.shot-a img{transition:transform 1.2s var(--e-out)}
+.shot-a:hover{border-color:rgba(var(--accent-rgb),.5)}
+.shot-a:hover img{transform:scale(1.025)}
+.shot-cap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:22px;font-size:14px;color:var(--text-secondary);opacity:clamp(0,calc((var(--k,0) - .6) * 4),1)}
+.shot-cap .mono{font-size:11px;color:var(--accent);letter-spacing:.12em}
+.shot-cap a{color:var(--text-primary);text-decoration:none;border-bottom:1px solid rgba(var(--accent-rgb),.6);padding-bottom:2px;transition:color .3s}
+.shot-cap a:hover{color:var(--accent)}
+/* Brackt: produto conceito (app de torneios) desenhado em código, nos dois idiomas */
+.bk{--ink:#12151B;--paper:#F6F6F2;--line:#E3E3DC;--mute:#6B6F76;--blue:#2F55F5;--live:#12A150;color:var(--ink);font-family:var(--body)}
+.bk *{box-sizing:border-box}
+.bk [style]{--e:clamp(0,calc((var(--k,0) - var(--o,0)) * 6),1)}
+.bk-app{display:grid;grid-template-columns:18% 1fr;aspect-ratio:16/10.4;background:var(--paper)}
+.bk-side{display:flex;flex-direction:column;gap:calc(var(--u) * 1.7);padding:calc(var(--u) * 2.6) calc(var(--u) * 2);background:var(--ink);color:#9BA0A8;font-size:calc(var(--u) * 1.45)}
+.bk-logo{display:flex;align-items:center;gap:calc(var(--u) * .9);margin-bottom:calc(var(--u) * 1.4);color:#fff;font-size:calc(var(--u) * 1.9);font-weight:600;letter-spacing:-.03em}
+.bk-logo svg{width:calc(var(--u) * 2.4);height:auto;color:#7D96FF}
+.bk-side span{padding:calc(var(--u) * .7) calc(var(--u) * 1);margin:0 calc(var(--u) * -1);border-radius:calc(var(--u) * .8)}
+.bk-side .on{background:rgba(255,255,255,.08);color:#fff}
+.bk-main{display:flex;flex-direction:column;gap:calc(var(--u) * 2);padding:calc(var(--u) * 2.6) calc(var(--u) * 3);min-width:0}
+.bk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bk-head small,.bk-stats small,.bk-round{display:block;font-size:calc(var(--u) * 1.45);color:var(--mute)}
+.bk-head strong{display:block;margin-top:calc(var(--u) * .4);font-size:calc(var(--u) * 3);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+.bk-pill{display:inline-flex;align-items:center;gap:calc(var(--u) * .7);padding:calc(var(--u) * .6) calc(var(--u) * 1.2);border-radius:999px;background:#E6F6EC;color:#0B7A3B;font-size:calc(var(--u) * 1.3);font-weight:500;white-space:nowrap}
+.bk-pill i,.ph-live i{width:calc(var(--u) * .8);height:calc(var(--u) * .8);border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(18,161,80,.5);animation:bkPulse 1.8s ease-out infinite}
+@keyframes bkPulse{70%{box-shadow:0 0 0 calc(var(--u) * 1) rgba(18,161,80,0)}100%{box-shadow:0 0 0 0 rgba(18,161,80,0)}}
+.bk-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:calc(var(--u) * 1.2);background:#fff}
+.bk-stats div{padding:calc(var(--u) * 1.3) calc(var(--u) * 1.6);opacity:var(--e);transform:translate3d(0,calc((1 - var(--e)) * 10px),0)}
+.bk-stats div+div{border-left:1px solid var(--line)}
+.bk-stats b{display:block;margin-top:calc(var(--u) * .3);font-size:calc(var(--u) * 2.5);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bk-tree{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto 1fr;column-gap:7%;row-gap:calc(var(--u) * 1)}
+.bk-round{grid-row:1}
+.bk-col{grid-row:2;display:flex;flex-direction:column;justify-content:space-around;gap:calc(var(--u) * .8);position:relative;z-index:1}
+.bk-lines{grid-row:2;grid-column:1 / -1;position:absolute;inset:0;width:100%;height:100%;color:#B9BCC2}
+.bk-lines path{stroke-dasharray:1;stroke-dashoffset:calc(1 - clamp(0,calc((var(--k,0) - .3) * 2.4),1))}
+.bk-m{border:1px solid var(--line);border-radius:calc(var(--u) * .9);background:#fff;font-size:calc(var(--u) * 1.75);opacity:var(--e);transform:translate3d(calc((1 - var(--e)) * -12px),0,0)}
+.bk-m .bk-r{display:flex;justify-content:space-between;gap:6px;margin:0;max-width:none;font-size:inherit;line-height:1.35;padding:calc(var(--u) * .6) calc(var(--u) * 1.1);color:var(--mute)}
+.bk-m .bk-r+.bk-r{border-top:1px solid #EFEFEA}
+.bk-m .bk-r.w{color:var(--ink);font-weight:500}
+.bk-m b{font-variant-numeric:tabular-nums;font-weight:600}
+.bk-m.live{border-color:rgba(18,161,80,.55);box-shadow:0 0 0 calc(var(--u) * .35) rgba(18,161,80,.12)}
+.bk-m.live .bk-r{color:var(--ink)}
+.bk-m.final{border-color:var(--blue);box-shadow:0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(47,85,245,.18)}
+.bk-m.final .bk-r.when{justify-content:flex-start;background:#EEF2FF;color:var(--blue);font-size:calc(var(--u) * 1.4)}
+.bk-phone{position:absolute;left:-6%;bottom:-8%;width:23%;aspect-ratio:9/16;border-radius:calc(var(--u) * 3.6);border:calc(var(--u) * .7) solid #1B1B1B;background:var(--paper);overflow:hidden;box-shadow:-20px 30px 60px rgba(0,0,0,.6),0 0 0 1px #333;display:flex;flex-direction:column;gap:calc(var(--u) * 1.4);padding:calc(var(--u) * 2.8) calc(var(--u) * 1.6) calc(var(--u) * 1.6);font-size:calc(var(--u) * 1.5);transform:translate3d(0,calc((1 - var(--e)) * 50px),0);opacity:var(--e)}
+.ph-top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:calc(var(--u) * 1.6);letter-spacing:-.03em}
+.ph-live{display:inline-flex;align-items:center;gap:calc(var(--u) * .6);color:#0B7A3B;font-size:calc(var(--u) * 1.3);font-weight:500;letter-spacing:0}
+.ph-card{border-radius:calc(var(--u) * 1.6);background:var(--ink);color:#fff;padding:calc(var(--u) * 1.6) calc(var(--u) * 1.4);display:flex;flex-direction:column;gap:calc(var(--u) * 1)}
+.ph-card small{color:#9BA0A8;font-size:calc(var(--u) * 1.3)}
+.ph-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:4px;font-size:calc(var(--u) * 1.45)}
+.ph-score b{font-size:calc(var(--u) * 3.4);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ph-min{align-self:center;padding:calc(var(--u) * .3) calc(var(--u) * .9);border-radius:999px;background:rgba(18,161,80,.18);color:#5BE39A;font-size:calc(var(--u) * 1.3)}
+.ph-next{border:1px solid var(--line);border-radius:calc(var(--u) * 1.2);background:#fff;padding:calc(var(--u) * 1.2);display:flex;flex-direction:column;gap:calc(var(--u) * .4)}
+.ph-next small{color:var(--mute);font-size:calc(var(--u) * 1.3)}
+.ph-next strong{font-weight:600;font-size:calc(var(--u) * 1.8);letter-spacing:-.02em}
+.ph-next span{color:var(--blue);font-size:calc(var(--u) * 1.35)}
+.ph-tab{margin-top:auto;display:flex;justify-content:space-around;padding-top:calc(var(--u) * 1);border-top:1px solid var(--line)}
+.ph-tab i{width:calc(var(--u) * 1.8);height:calc(var(--u) * 1.8);border-radius:calc(var(--u) * .5);background:#D9DAD4}
+.ph-tab i:first-child{background:var(--blue)}
+.saas .shot-cap{justify-content:flex-end}
 @media (max-width:900px){
   .chaps-in{padding-top:72px;align-content:start}
   .chaps-top{margin-bottom:14px}
@@ -364,9 +378,13 @@ main{position:relative}
   .chap li{font-size:14px}
   .chap ul{gap:6px}
   .dev-in{transform-origin:50% 0;transform:rotateX(calc((1 - var(--k,0)) * 18deg)) scale(calc(.9 + var(--k,0) * .1))}
-  .kpi span{font-size:7px}
-  .w-chips{display:none}
-  .chap-note{justify-self:start}
+  .dev{--u:1.45cqw}
+  .bk-app{grid-template-columns:1fr;aspect-ratio:16/11}
+  .bk-side,.bk-phone{display:none}
+  .bk-main{padding:calc(var(--u) * 2) calc(var(--u) * 2.2);gap:calc(var(--u) * 1.4)}
+  .br-bar{padding:9px 12px}
+  .shot-cap{margin-top:14px;font-size:12.5px;gap:6px 14px}
+  .saas .shot-cap{justify-content:flex-start}
 }
 @media (max-width:900px) and (max-height:820px){.chap ul{display:none}}
 @media (max-width:900px) and (max-height:640px){.chap p{display:none}}
@@ -553,6 +571,7 @@ a.pf-card:hover .pf-cover{border-color:rgba(var(--accent-rgb),.6);box-shadow:0 3
   .chap{opacity:1!important;transform:none!important;visibility:visible!important;margin-top:56px}
   .chap-copy>*{opacity:1;transform:none}
   .dev-in{transform:none}
+  .bk-pill i,.ph-live i{animation:none}
   .jr-cv,.jr-shade,.jr-rail{display:none}
   .jr-in{padding-top:120px;padding-bottom:80px}
   .jr-steps{display:flex;flex-direction:column;gap:36px;max-width:none}
@@ -838,21 +857,18 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <p data-i="services.list.0.text">Institucionais, landing pages e sites cinematográficos como este.</p>
 <ul><li data-i="services.list.0.items.0"></li><li data-i="services.list.0.items.1"></li><li data-i="services.list.0.items.2"></li><li data-i="services.list.0.items.3"></li></ul>
 </div>
-<div class="dev web" aria-hidden="true">
-<div class="dev-in">
-<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">seusite.com.br</span></div>
-<div class="br-body">
-<div class="wf wf-h"></div><div class="wf wf-v"></div><div class="wf wf-v2"></div>
-<div class="w-nav"><b></b><span></span><span></span><span></span><em></em></div>
-<div class="w-hero">
-<div class="w-copy"><span class="w-l l1"></span><span class="w-l l2"></span><span class="w-l l3"></span><span class="w-btn"></span></div>
-<div class="w-img"><svg viewBox="0 0 40 26" fill="none"><path d="M5 22a15 15 0 0 1 30 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 22a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="22" r="2.4" fill="currentColor"/></svg></div>
+<div class="dev web">
+<div class="dev-in shots">
+<a class="win shot-b" href="/demos/lumiere/" data-demo tabindex="-1" aria-hidden="true">
+<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">eliorahub.space/demos/lumiere</span></div>
+<img src="/assets/servicos/lumiere.webp" alt="" width="1400" height="875" loading="lazy" decoding="async">
+</a>
+<a class="win shot-a" href="/demos/torra-lenta/" data-demo tabindex="-1" aria-hidden="true">
+<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">eliorahub.space/demos/torra-lenta</span></div>
+<img src="/assets/servicos/torra-lenta-pt.webp" data-src-pt="/assets/servicos/torra-lenta-pt.webp" data-src-en="/assets/servicos/torra-lenta-en.webp" alt="" width="1400" height="875" loading="lazy" decoding="async">
+</a>
 </div>
-<div class="w-cards"><span></span><span></span><span></span></div>
-<div class="w-sweep"></div>
-</div>
-<div class="w-chips mono"><span>Mobile ✓</span><span>SEO ✓</span><span>WhatsApp ✓</span></div>
-</div>
+<div class="shot-cap"><span class="mono" data-i="work.live">Demos no ar</span><a href="/demos/torra-lenta/" data-demo>Torra Lenta ↗</a><a href="/demos/lumiere/" data-demo>Lumière ↗</a></div>
 </div>
 </article>
 
@@ -864,33 +880,51 @@ html[data-motion="off"] .ent .part{opacity:1;transform:none;transition:none}
 <p data-i="services.list.1.text">Do protótipo ao produto em operação.</p>
 <ul><li data-i="services.list.1.items.0"></li><li data-i="services.list.1.items.1"></li><li data-i="services.list.1.items.2"></li><li data-i="services.list.1.items.3"></li></ul>
 </div>
-<div class="dev saas" aria-hidden="true">
+<div class="dev saas">
 <div class="dev-in">
-<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">app.seuproduto.com</span></div>
-<div class="sa-body">
-<div class="sa-side"><b></b><span class="on"></span><span></span><span></span><span></span></div>
-<div class="sa-main">
-<div class="sa-kpis">
-<div class="kpi"><span class="mono" data-i="saas.k0">Receita recorrente</span><b data-count="48.2" data-fmt="R$ {v}k" data-fmt-en="$ {v}k" data-dec="1">R$ 0k</b></div>
-<div class="kpi"><span class="mono" data-i="saas.k1">Usuários ativos</span><b data-count="1284" data-fmt="{v}" data-dec="0">0</b></div>
-<div class="kpi"><span class="mono" data-i="saas.k2">Planos pagos</span><b data-count="312" data-fmt="{v}" data-dec="0">0</b></div>
+<div class="win bk" role="img" data-i-label="saas.alt" aria-label="">
+<div class="br-bar"><i></i><i></i><i></i><span class="br-url mono">app.brackt.io/summer-cup-2027</span></div>
+<div class="bk-app">
+<div class="bk-side" aria-hidden="true"><span class="bk-logo"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 5h5v5H3M3 14h5v5H3M8 7.5h3v9H8M11 12h5M16 9h5v6h-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Brackt</span><span class="on" data-i="saas.n0"></span><span data-i="saas.n1"></span><span data-i="saas.n2"></span><span data-i="saas.n3"></span><span data-i="saas.n4"></span></div>
+<div class="bk-main" aria-hidden="true">
+<div class="bk-head"><div><small data-i="saas.kind"></small><strong data-i="saas.name"></strong></div><span class="bk-pill"><i></i><span data-i="saas.live"></span></span></div>
+<div class="bk-stats">
+<div style="--o:.08"><small data-i="saas.s0"></small><b data-count="8" data-fmt="{v}" data-dec="0">0</b></div>
+<div style="--o:.12"><small data-i="saas.s1"></small><b data-count="5" data-fmt="{v}/7" data-dec="0">0/7</b></div>
+<div style="--o:.16"><small data-i="saas.s2"></small><b data-count="2400" data-fmt="R$ {v}" data-fmt-en="$ {v}" data-dec="0">R$ 0</b></div>
 </div>
-<div class="sa-chart">
-<svg viewBox="0 0 300 110" preserveAspectRatio="none"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD60A" stop-opacity=".35"/><stop offset="1" stop-color="#FFD60A" stop-opacity="0"/></linearGradient></defs>
-<path class="sa-grid" d="M0 27.5H300M0 55H300M0 82.5H300" stroke="rgba(255,255,255,.07)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-<path class="sa-area" d="M0 100 L25 94 L50 96 L75 86 L100 88 L125 74 L150 77 L175 60 L200 62 L225 44 L250 40 L275 26 L300 14 L300 110 L0 110Z" fill="url(#gArea)"/>
-<path class="sa-line" pathLength="1" d="M0 100 L25 94 L50 96 L75 86 L100 88 L125 74 L150 77 L175 60 L200 62 L225 44 L250 40 L275 26 L300 14" fill="none" stroke="#FFD60A" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-</svg>
-<i class="sa-dot"></i>
+<div class="bk-tree">
+<span class="bk-round" data-i="saas.r0"></span><span class="bk-round" data-i="saas.r1"></span><span class="bk-round" data-i="saas.r2"></span>
+<svg class="bk-lines" viewBox="0 0 100 100" preserveAspectRatio="none"><path pathLength="1" d="M28.7 12.5H32.2V37.5H28.7M32.2 25H35.7M28.7 62.5H32.2V87.5H28.7M32.2 75H35.7M64.3 25H67.8V75H64.3M67.8 50H71.3" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+<div class="bk-col" style="grid-column:1">
+<div class="bk-m" style="--o:0.18"><div class="bk-r w"><span data-i="saas.t0"></span><b>3</b></div><div class="bk-r"><span data-i="saas.t1"></span><b>1</b></div></div>
+<div class="bk-m" style="--o:0.22"><div class="bk-r w"><span data-i="saas.t2"></span><b>2</b></div><div class="bk-r"><span data-i="saas.t3"></span><b>0</b></div></div>
+<div class="bk-m" style="--o:0.26"><div class="bk-r w"><span data-i="saas.t4"></span><b>4</b></div><div class="bk-r"><span data-i="saas.t5"></span><b>2</b></div></div>
+<div class="bk-m" style="--o:0.3"><div class="bk-r"><span data-i="saas.t6"></span><b>1</b></div><div class="bk-r w"><span data-i="saas.t7"></span><b>2</b></div></div>
 </div>
-<div class="sa-plans"><span>Free</span><span class="pro">Pro</span><span>Business</span></div>
+<div class="bk-col" style="grid-column:2">
+<div class="bk-m" style="--o:0.42"><div class="bk-r w"><span data-i="saas.t0"></span><b>2</b></div><div class="bk-r"><span data-i="saas.t2"></span><b>1</b></div></div>
+<div class="bk-m live" style="--o:0.48"><div class="bk-r"><span data-i="saas.t4"></span><b>2</b></div><div class="bk-r"><span data-i="saas.t7"></span><b>2</b></div></div>
+</div>
+<div class="bk-col" style="grid-column:3">
+<div class="bk-m final" style="--o:.58"><div class="bk-r w"><span data-i="saas.t0"></span><b>–</b></div><div class="bk-r"><span data-i="saas.tbd"></span><b>–</b></div><div class="bk-r when"><span data-i="saas.when"></span></div></div>
 </div>
 </div>
-<div class="w-chips mono"><span data-i="saas.c0">Login ✓</span><span data-i="saas.c1">Cobrança ✓</span><span data-i="saas.c2">Painel ✓</span></div>
 </div>
+</div>
+</div>
+<div class="bk bk-phone" style="--o:.5" aria-hidden="true">
+<div class="ph-top"><span>Brackt</span><span class="ph-live"><i></i><span data-i="saas.live"></span></span></div>
+<div class="ph-card"><small data-i="saas.semi2"></small>
+<div class="ph-score"><span data-i="saas.t4"></span><b>2 – 2</b><span data-i="saas.t7"></span></div>
+<span class="ph-min">38'</span></div>
+<div class="ph-next"><small data-i="saas.next"></small><strong data-i="saas.r2"></strong><span data-i="saas.where"></span></div>
+<div class="ph-tab"><i></i><i></i><i></i><i></i></div>
+</div>
+</div>
+<div class="shot-cap"><span class="mono" data-i="saas.cap"></span><span data-i="saas.capt"></span></div>
 </div>
 </article>
-<span class="mono chap-note" data-i="saas.note">Telas ilustrativas</span>
 </div>
 </div>
 </section>
@@ -1059,7 +1093,8 @@ mani:{eyebrow:'Nosso foco',text:'Duas especialidades, um só foco: *websites* qu
 services:{eyebrow:'Serviços',title:'Websites e SaaS',list:[
 {tag:'Websites',title:'Sites que fazem o visitante agir.',text:'Institucionais, landing pages e sites cinematográficos como este. Estratégia, texto, design e código pensados para transformar visita em contato.',items:['Design exclusivo, nada de template','Rápido no celular e pronto para o Google','Animações e experiências que marcam','WhatsApp, formulários e métricas integrados']},
 {tag:'SaaS',title:'Produtos que crescem com seus clientes.',text:'Do protótipo ao produto em operação: tiramos a sua ideia de software do papel e seguimos evoluindo com ela.',items:['Contas, planos e cobrança recorrente','Painel administrativo e métricas de uso','Arquitetura segura, pronta para escalar','MVP enxuto para validar antes de investir alto']}]},
-saas:{k0:'Receita recorrente',k1:'Usuários ativos',k2:'Planos pagos',c0:'Login ✓',c1:'Cobrança ✓',c2:'Painel ✓',note:'Telas ilustrativas'},
+saas:{n0:'Torneios',n1:'Partidas',n2:'Equipes',n3:'Inscrições',n4:'Pagamentos',kind:'Torneio · Futsal',name:'Copa de Verão 2027',live:'Ao vivo',s0:'Equipes',s1:'Partidas jogadas',s2:'Inscrições pagas',r0:'Quartas de final',r1:'Semifinais',r2:'Final',t0:'Leões FC',t1:'Falcões',t2:'Tigres',t3:'Lobos',t4:'Raios',t5:'Corsários',t6:'Tubarões',t7:'Titãs',tbd:'A definir',when:'Sáb, 18h · Quadra 1',semi2:'Semifinal 2',next:'Próximo jogo',where:'Sáb, 18h · Quadra 1',cap:'Conceito',capt:'Brackt, app para organizar torneios',alt:'Tela do Brackt, um app conceito de torneios: chave da Copa de Verão 2027 com uma semifinal ao vivo.'},
+work:{live:'Demos no ar'},
 pf:{eyebrow:'Portfólio',title:'Projetos que já estão no ar.',text:'Demos e projetos de clientes, sites e SaaS. Clique para abrir cada um ao vivo.',hint:'Role para ver',open:'Abrir projeto',soon:'Em breve',demo:'Demo',client:'Cliente',next:{tag:'Próximo',title:'Seu projeto pode ser o próximo.',text:'Conte o que você quer construir e a gente mostra o caminho.',go:'Fale com a gente'}},
 agent:{eyebrow:'Na prática',title:'Segure o botão e veja um site ir ao ar.',text:'Do primeiro esboço à página publicada. É assim que um projeto ganha vida com a Eliora.',hold:'Segure para publicar',done:'No ar. Pronto para receber visitas.',active:'Publicado',note:'Exemplo ilustrativo',
 s1t:'Design aprovado',s1d:'Layout, textos e identidade validados com você.',s2t:'Código em produção',s2d:'Construído leve, rápido e perfeito no celular.',s3t:'No ar e medindo',s3d:'Domínio, SEO e métricas ligados desde o primeiro dia.'},
@@ -1098,7 +1133,8 @@ mani:{eyebrow:'Our focus',text:'Two specialties, one focus: *websites* that turn
 services:{eyebrow:'Services',title:'Websites and SaaS',list:[
 {tag:'Websites',title:'Sites that make visitors act.',text:'Company sites, landing pages and cinematic sites like this one. Strategy, copy, design and code built to turn visits into leads.',items:['Unique design, never a template','Fast on mobile and ready for Google','Animations and experiences people remember','WhatsApp, forms and analytics built in']},
 {tag:'SaaS',title:'Products that grow with your customers.',text:'From prototype to a live product: we take your software idea off the page and keep evolving it with you.',items:['Accounts, plans and recurring billing','Admin dashboard and usage metrics','Secure architecture, ready to scale','Lean MVP to validate before investing big']}]},
-saas:{k0:'Recurring revenue',k1:'Active users',k2:'Paid plans',c0:'Login ✓',c1:'Billing ✓',c2:'Dashboard ✓',note:'Illustrative screens'},
+saas:{n0:'Tournaments',n1:'Matches',n2:'Teams',n3:'Sign-ups',n4:'Payments',kind:'Tournament · Futsal',name:'Summer Cup 2027',live:'Live',s0:'Teams',s1:'Matches played',s2:'Paid sign-ups',r0:'Quarterfinals',r1:'Semifinals',r2:'Final',t0:'Lions FC',t1:'Falcons',t2:'Tigers',t3:'Wolves',t4:'Bolts',t5:'Corsairs',t6:'Sharks',t7:'Titans',tbd:'TBD',when:'Sat, 6 PM · Court 1',semi2:'Semifinal 2',next:'Up next',where:'Sat, 6 PM · Court 1',cap:'Concept',capt:'Brackt, a tournament management app',alt:'Brackt, a concept tournament app: the Summer Cup 2027 bracket with a semifinal in progress.'},
+work:{live:'Live demos'},
 pf:{eyebrow:'Portfolio',title:'Projects already live.',text:'Demos and client projects, websites and SaaS. Click to open each one live.',hint:'Scroll to see',open:'Open project',soon:'Coming soon',demo:'Demo',client:'Client',next:{tag:'Next',title:'Your project could be next.',text:'Tell us what you want to build and we will show you the way.',go:'Talk to us'}},
 agent:{eyebrow:'In practice',title:'Hold the button and watch a site go live.',text:'From the first sketch to the published page. This is how a project comes to life with Eliora.',hold:'Hold to publish',done:'Live. Ready for visitors.',active:'Published',note:'Illustrative example',
 s1t:'Design approved',s1d:'Layout, copy and identity signed off with you.',s2t:'Code in production',s2d:'Built light, fast and flawless on mobile.',s3t:'Live and measuring',s3d:'Domain, SEO and analytics on from day one.'},
@@ -1755,8 +1791,14 @@ LANG_HOOKS.push(() => { $$('[data-words]').forEach((el) => { const v = getKey(CO
     const ch = x < 0.5 ? 'a' : 'b'; if (ch !== last) { last = ch; sec.setAttribute('data-ch', ch); }
     const kc = clamp((kb - 0.12) / 0.42, 0, 1); count(1 - Math.pow(1 - kc, 3));
   }
+  function lang() {
+    $$('[data-src-en]', sec).forEach((im) => { const v = im.getAttribute(LANG === 'en' ? 'data-src-en' : 'data-src-pt'); if (im.getAttribute('src') !== v) im.src = v; });
+    $$('a[data-demo]', sec).forEach((a) => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + LANG; });
+    $$('[data-i-label]', sec).forEach((el) => { const v = getKey(COPY[LANG], el.getAttribute('data-i-label')); if (typeof v === 'string') el.setAttribute('aria-label', v); });
+  }
   s.hooks.push(set);
-  LANG_HOOKS.push(() => { lastE = -1; set(Math.max(0, s.p)); });
+  LANG_HOOKS.push(() => { lastE = -1; lang(); set(Math.max(0, s.p)); });
+  lang();
 })();
 
 /* portfólio: para acrescentar um projeto, adicione um item nesta lista.
