@@ -1808,7 +1808,7 @@ LANG_HOOKS.push(() => { $$('[data-words]').forEach((el) => { const v = getKey(CO
    kind: 'website' ou 'saas'; origin: 'demo' ou 'client'; url vazio = "Em breve";
    url: demo hospedada aqui mesmo = '/demos/<nome>/' (pasta demos/<nome>/index.html; depois rode node gen-security.js),
         projeto de cliente = endereço completo (https://...);
-   cover: caminho da imagem (ex.: 'assets/portfolio/meu-projeto.jpg'); vazio = capa desenhada em código.
+   cover: caminho da imagem (ex.: 'assets/portfolio/meu-projeto.jpg') ou { pt: '...', en: '...' }; vazio = capa desenhada em código.
    preview (opcional): vídeo curto em loop, sem som, 640x400 (ex.: 'assets/portfolio/meu-projeto-previa.mp4'),
         ou { pt: '...', en: '...' } quando a demo tem os dois idiomas;
         toca ao passar o mouse no computador e quando o card aparece na tela no celular. */
@@ -1819,6 +1819,9 @@ const PORTFOLIO = [
   { kind: 'website', origin: 'demo', url: '/demos/lumiere/', cover: '/demos/lumiere/assets/hero-ending.jpg', preview: '/assets/portfolio/lumiere-previa.mp4',
     title: { pt: 'Lumière, clínica de estética', en: 'Lumière, med spa' },
     text: { pt: 'Site em inglês para uma clínica de Miami: as cortinas se abrem com a rolagem e uma linha do tempo mostra quando cada tratamento faz efeito.', en: 'A site for a Miami med spa: the curtains open as you scroll and a timeline shows when each treatment takes effect.' } },
+  { kind: 'website', origin: 'client', url: 'https://www.atitudeconsultoria.com.br/', cover: { pt: '/assets/portfolio/atitude-capa-pt.webp', en: '/assets/portfolio/atitude-capa-en.webp' }, preview: { pt: '/assets/portfolio/atitude-previa.mp4', en: '/assets/portfolio/atitude-previa-en.mp4' },
+    title: { pt: 'Atitude, consultoria logística', en: 'Atitude, logistics consulting' },
+    text: { pt: 'Site bilíngue de uma consultoria logística: o caminhão da marca segue pela estrada e cada parada revela uma frente de trabalho.', en: 'A bilingual site for a logistics consulting firm: the brand’s truck rolls down the highway and each stop reveals a practice area.' } },
   { kind: 'saas', origin: 'demo', url: '', cover: '',
     title: { pt: 'Demo cinematográfica: SaaS', en: 'Cinematic demo: SaaS' },
     text: { pt: 'Um produto SaaS completo, da página de vendas ao painel do cliente.', en: 'A complete SaaS product, from the sales page to the customer dashboard.' } }
@@ -1838,7 +1841,8 @@ const PORTFOLIO = [
       const tag = (it.kind === 'saas' ? 'SaaS' : 'Website') + ' · ' + (it.origin === 'client' ? t.client : t.demo);
       const pv = it.preview && (typeof it.preview === 'string' ? it.preview : it.preview[LANG] || it.preview.pt);
       const href = it.url && it.origin === 'demo' ? it.url + '?lang=' + LANG : it.url;
-      const cover = (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy" decoding="async">' : art(it.kind)) + (pv ? '<video class="pf-vid" data-src="' + esc(pv) + '" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>' : '') + '<span class="pf-badge mono">' + esc(tag) + '</span>' + (it.url ? '' : '<span class="pf-soon mono">' + esc(t.soon) + '</span>') + '<i class="pf-shine"></i>';
+      const cv = it.cover && (typeof it.cover === 'string' ? it.cover : it.cover[LANG] || it.cover.pt);
+      const cover = (cv ? '<img src="' + esc(cv) + '" alt="" loading="lazy" decoding="async">' : art(it.kind)) + (pv ? '<video class="pf-vid" data-src="' + esc(pv) + '" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>' : '') + '<span class="pf-badge mono">' + esc(tag) + '</span>' + (it.url ? '' : '<span class="pf-soon mono">' + esc(t.soon) + '</span>') + '<i class="pf-shine"></i>';
       const meta = '<div class="pf-meta"><h3>' + esc(it.title[LANG] || it.title.pt) + '</h3><p>' + esc(it.text[LANG] || it.text.pt) + '</p>' + (it.url ? '<span class="pf-go mono">' + esc(t.open) + ' ↗</span>' : '') + '</div>';
       return it.url
         ? '<a class="pf-card" role="listitem" href="' + esc(href) + '" target="_blank" rel="noopener"><div class="pf-cover">' + cover + '</div>' + meta + '</a>'
