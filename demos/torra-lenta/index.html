@@ -646,33 +646,55 @@ $$('.split,.fade').forEach((el) => io.observe(el));
 /* ---------- sequências de quadros ---------- */
 function Seq(canvas, name, fx, fy) {
   const count = COUNTS[name][MOB ? 'm' : 'd'];
-  const s = { gen: 0, canvas, ctx: canvas.getContext('2d', { alpha: false }), imgs: new Array(count), loaded: 0, count, cur: -1, want: 0, started: false, fx: fx || .5, fy: fy || .5 };
+  const s = { gen: 0, canvas, ctx: canvas.getContext('2d', { alpha: false }), imgs: new Array(count), bms: new Map(), wait: new Set(), loaded: 0, count, cur: -1, want: 0, started: false, fx: fx || .5, fy: fy || .5 };
   const dir = BASE + 'seq/' + name + '/' + (MOB ? 'm' : 'd') + '/';
   const order = []; const seen = new Set();
   [8, 4, 2, 1].forEach((st) => { for (let i = 0; i < count; i += st) if (!seen.has(i)) { seen.add(i); order.push(i); } });
+  /* o navegador descartava os quadros já decodificados e, a cada passo da rolagem, decodificava o .webp de novo na hora
+     de desenhar, travando a página. Agora cada quadro chega como arquivo (blob), os quadros em volta do atual são
+     decodificados fora da thread principal em ImageBitmap e desenhados direto; os que saem da janela são liberados
+     para não pesar na memória. */
+  const WIN = MOB ? 8 : 12;
+  function warm() {
+    const c = Math.round(s.want), gen = s.gen;
+    s.bms.forEach((bm, i) => { if (Math.abs(i - c) > WIN + 4) { bm.close(); s.bms.delete(i); } });
+    for (let d = 0; d <= WIN; d++) [c + d, c - d].forEach((i) => {
+      if (i < 0 || i >= count || !s.imgs[i] || s.bms.has(i) || s.wait.has(i)) return;
+      s.wait.add(i);
+      createImageBitmap(s.imgs[i]).then((bm) => {
+        s.wait.delete(i);
+        if (gen !== s.gen || Math.abs(i - Math.round(s.want)) > WIN + 4) { bm.close(); return; }
+        s.bms.set(i, bm);
+        if (i === Math.round(s.want) && s.cur !== i) s.draw(s.want, true);
+      }, () => { s.wait.delete(i); });
+    });
+  }
   s.start = (onProg) => {
     if (s.started) return; s.started = true;
     let q = 0; const N = MOB ? 4 : 6;
     const gen = ++s.gen;
-    const next = () => { if (q >= order.length || gen !== s.gen) return; const i = order[q++]; const im = new Image(); im.decoding = 'async';
-      const put = (bm) => { if (gen !== s.gen) { bm.close && bm.close(); return; } s.imgs[i] = bm; s.loaded++; onProg && onProg(s.loaded / count); if (s.cur < 0 || Math.abs(i - s.want) < Math.abs(s.cur - s.want)) s.draw(s.want, true); next(); };
-      im.onload = () => {
-        /* quadros já decodificados e num tamanho fixo: desenhar no canvas não trava a rolagem */
-        im.decode().then(() => put(im), () => put(im));
-      };
-      im.onerror = next; im.src = dir + String(i + 1).padStart(3, '0') + '.webp'; };
+    const next = () => { if (q >= order.length || gen !== s.gen) return; const i = order[q++];
+      fetch(dir + String(i + 1).padStart(3, '0') + '.webp').then((r) => { if (!r.ok) throw r.status; return r.blob(); }).then((blob) => {
+        if (gen !== s.gen) return; s.imgs[i] = blob; s.loaded++; onProg && onProg(s.loaded / count); warm(); next();
+      }, next); };
     for (let k = 0; k < N; k++) next();
   };
-  s.release = () => { s.gen++; s.imgs.forEach((b) => b && b.close && b.close()); s.imgs = new Array(count); s.loaded = 0; s.started = false; s.cur = -1; };
+  s.release = () => { s.gen++; s.bms.forEach((bm) => bm.close()); s.bms.clear(); s.wait.clear(); s.imgs = new Array(count); s.loaded = 0; s.started = false; s.cur = -1; };
   s.size = () => { const r = canvas.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio || 1, MOB ? 2 : 1.25);
     const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; s.cur = -1; s.draw(s.want, true); } };
   s.draw = (f, force) => {
     s.want = f; let i = Math.round(f);
     if (!s.imgs[i]) { let d = 1; while (d < count && !s.imgs[i - d] && !s.imgs[i + d]) d++; i = s.imgs[i - d] ? i - d : i + d; }
-    const im = s.imgs[i]; if (!im || (!force && i === s.cur)) return; s.cur = i;
-    const cw = canvas.width, ch = canvas.height, iw = im.naturalWidth, ih = im.naturalHeight;
+    warm();
+    if (!s.imgs[i] || (!force && i === s.cur)) return;
+    /* quadro exato pronto: desenha. Ainda decodificando: mostra o vizinho pronto mais perto, trocado pelo exato assim que ele chega. */
+    let src = s.bms.get(i), at = i;
+    for (let d = 1; !src && d <= WIN + 4; d++) src = s.bms.get(i - d) || s.bms.get(i + d), at = -2;
+    if (!src) return;
+    s.cur = at;
+    const cw = canvas.width, ch = canvas.height, iw = src.width, ih = src.height;
     const sc = Math.max(cw / iw, ch / ih), dw = iw * sc, dh = ih * sc;
-    s.ctx.drawImage(im, (cw - dw) * s.fx, (ch - dh) * s.fy, dw, dh);
+    s.ctx.drawImage(src, (cw - dw) * s.fx, (ch - dh) * s.fy, dw, dh);
   };
   return s;
 }
